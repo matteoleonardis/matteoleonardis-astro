@@ -1,0 +1,75 @@
+<section id="progetti" class="projects">
+    <div class="container projects-grid">
+        <div>
+            <p class="section-label">Progetti</p>
+
+            <h2>Esigenze diverse richiedono soluzioni diverse.</h2>
+        </div>
+
+        <div class="project-intro">
+            <p>
+                Dalla gestione dell'infrastruttura informatica all'analisi dei
+                dati, dallo sviluppo web alla produzione di contenuti.
+            </p>
+
+            <p>
+                Ogni progetto nasce da un'esigenza concreta e viene affrontato
+                scegliendo strumenti, tecnologie e competenze adeguati al
+                risultato.
+            </p>
+        </div>
+    </div>
+</section>
+
+<style>
+    .projects {
+        padding: 110px 0;
+        background: var(--color-background-alt);
+    }
+
+    .projects-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+
+        gap: 80px;
+    }
+
+    .section-label {
+        margin-top: 0;
+
+        color: var(--color-accent);
+
+        font-size: 0.8rem;
+        font-weight: 700;
+
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    h2 {
+        margin-bottom: 0;
+
+        font-size: clamp(2.3rem, 4vw, 3.4rem);
+        letter-spacing: -0.035em;
+    }
+
+    .project-intro {
+        padding-top: 30px;
+    }
+
+    .project-intro p {
+        color: var(--color-text-light);
+        font-size: 1.08rem;
+    }
+
+    @media (max-width: 750px) {
+        .projects-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .project-intro {
+            padding-top: 0;
+        }
+    }
+</style>

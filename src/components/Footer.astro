@@ -1,0 +1,58 @@
+<footer>
+    <div class="container footer-inner">
+        <div>
+            <strong>Matteo Leonardis</strong>
+            <span>Tecnologia · Competenze · Creatività</span>
+        </div>
+
+        <div class="footer-info">
+            <span>Milano</span>
+            <span>© {new Date().getFullYear()}</span>
+        </div>
+    </div>
+</footer>
+
+<style>
+    footer {
+        padding: 45px 0;
+
+        color: #ffffff;
+        background: var(--color-primary);
+    }
+
+    .footer-inner {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+
+    footer strong,
+    footer span {
+        display: block;
+    }
+
+    footer strong {
+        margin-bottom: 5px;
+    }
+
+    footer span {
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 0.85rem;
+    }
+
+    .footer-info {
+        text-align: right;
+    }
+
+    @media (max-width: 600px) {
+        .footer-inner {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .footer-info {
+            text-align: left;
+        }
+    }
+</style>

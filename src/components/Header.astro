@@ -1,0 +1,71 @@
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="/" aria-label="Matteo Leonardis - Home">
+            Matteo Leonardis
+        </a>
+
+        <nav aria-label="Navigazione principale">
+            <a href="#attivita">Attività</a>
+            <a href="#progetti">Progetti</a>
+            <a href="#approccio">Approccio</a>
+            <a href="#contatti">Contatti</a>
+        </nav>
+    </div>
+</header>
+
+<style>
+    .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+
+        background: rgba(255, 255, 255, 0.94);
+        border-bottom: 1px solid var(--color-border);
+        backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+        min-height: 72px;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .brand {
+        color: var(--color-primary);
+        font-size: 1.05rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    nav {
+        display: flex;
+        gap: 30px;
+    }
+
+    nav a {
+        color: var(--color-text);
+        font-size: 0.92rem;
+        text-decoration: none;
+    }
+
+    nav a:hover {
+        color: var(--color-accent);
+    }
+
+    @media (max-width: 650px) {
+        .header-inner {
+            padding-top: 16px;
+            padding-bottom: 16px;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        nav {
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+    }
+</style>

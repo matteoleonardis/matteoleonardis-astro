@@ -1,23 +1,192 @@
+---
+interface Props {
+    title?: string;
+    description?: string;
+}
+
+const {
+    title = 'Matteo Leonardis | Servizi informatici per aziende e professionisti',
+    description = 'Assistenza e consulenza informatica per aziende e studi professionali a Milano. Server, reti, sicurezza, Microsoft 365 e supporto tecnico.',
+} = Astro.props;
+---
+
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+<html lang="it">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+        <title>{title}</title>
+        <meta name="description" content={description} />
+
+        <meta name="robots" content="index, follow" />
+        <meta name="theme-color" content="#0b2e4f" />
+
+        <link rel="icon" href="/favicon.ico" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="it_IT" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+    </head>
+
+    <body>
+        <slot />
+    </body>
 </html>
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
+<style is:global>
+    @font-face {
+        font-family: 'Inter';
+        src: url('/fonts/InterVariable.woff2') format('woff2');
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+    }
+    :root {
+        --color-primary: #0b2e4f;
+        --color-primary-light: #165b8f;
+        --color-accent: #1677b8;
+
+        --color-text: #18222c;
+        --color-text-light: #536270;
+
+        --color-background: #ffffff;
+        --color-background-alt: #f5f8fa;
+
+        --color-border: #dce4e9;
+
+        --max-width: 1200px;
+
+        /* Gradiente Hero */
+        --gradient-angle: 125deg;
+
+        --gradient-1: #0b2e4f;
+        --gradient-2: #008cff;
+        --gradient-3: #b8f500;
+
+        --gradient-stop-1: 5%;
+        --gradient-stop-2: 52%;
+        --gradient-stop-3: 100%;
+
+        --color-selection: rgba(184, 245, 0, 0.5);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+    ::selection {
+        background-color: var(--color-selection);
+        color: var(--color-primary);
+    }
+    html {
+        margin: 0;
+        padding: 0;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        min-width: 320px;
+
+        font-family:
+            Inter,
+            system-ui,
+            -apple-system,
+            BlinkMacSystemFont,
+            'Segoe UI',
+            sans-serif;
+
+        color: var(--color-text);
+        background: var(--color-background);
+
+        line-height: 1.6;
+    }
+
+    h1,
+    h2,
+    h3 {
+        color: var(--color-primary);
+        line-height: 1.2;
+        margin-top: 0;
+    }
+
+    a {
+        color: inherit;
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .container {
+        width: min(calc(100% - 40px), var(--max-width));
+        margin-inline: auto;
+    }
+
+    .button {
+        display: inline-block;
+
+        padding: 13px 22px;
+
+        border-radius: 6px;
+
+        font-weight: 600;
+        text-decoration: none;
+
+        transition:
+            background-color 0.2s,
+            color 0.2s,
+            border-color 0.2s;
+    }
+
+    .button.primary {
+        color: #ffffff;
+        background: var(--color-primary);
+        border: 1px solid var(--color-primary);
+
+        background-size: 200% 100%;
+
+        transition:
+            background-position 0.4s ease,
+            border-color 0.4s ease,
+            transform 0.2s ease;
+    }
+
+    .button.primary:hover {
+        background: linear-gradient(
+            110deg,
+            var(--gradient-1),
+            var(--gradient-2),
+            var(--gradient-3)
+        );
+
+        background-size: 200% 100%;
+        background-position: 100% 0;
+
+        border-color: transparent;
+
+        transform: translateY(-2px);
+    }
+
+    .button.secondary {
+        color: var(--color-primary);
+        background: #ffffff;
+
+        border: 1px solid var(--color-border);
+
+        transition:
+            color 0.25s ease,
+            border-color 0.25s ease,
+            transform 0.2s ease;
+    }
+
+    .button.secondary:hover {
+        color: var(--gradient-2);
+        border-color: var(--gradient-2);
+
+        transform: translateY(-2px);
+    }
 </style>

@@ -1,0 +1,124 @@
+---
+const steps = [
+    ['01', 'Analisi'],
+    ['02', 'Progettazione'],
+    ['03', 'Competenze'],
+    ['04', 'Realizzazione'],
+    ['05', 'Gestione'],
+];
+---
+
+<section id="approccio" class="approach">
+    <div class="container">
+        <p class="section-label">Approccio</p>
+
+        <div class="approach-heading">
+            <h2>La soluzione si costruisce intorno al progetto.</h2>
+
+            <div>
+                <p>
+                    Ogni esigenza può richiedere competenze diverse. Il progetto
+                    viene analizzato nel suo insieme, individuando tecnologie,
+                    strumenti e professionalità più adatti al risultato.
+                </p>
+
+                <p>
+                    Quando necessario, possono essere coinvolte competenze
+                    specialistiche esterne, mantenendo una visione coordinata
+                    del progetto.
+                </p>
+            </div>
+        </div>
+
+        <div class="steps">
+            {steps.map(([number, label]) => (
+                <div class="step">
+                    <span>{number}</span>
+                    <strong>{label}</strong>
+                </div>
+            ))}
+        </div>
+    </div>
+</section>
+
+<style>
+    .approach {
+        padding: 110px 0;
+    }
+
+    .section-label {
+        color: var(--color-accent);
+
+        font-size: 0.8rem;
+        font-weight: 700;
+
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .approach-heading {
+        display: grid;
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 80px;
+
+        margin-top: 10px;
+    }
+
+    h2 {
+        margin: 0;
+
+        font-size: clamp(2.3rem, 4vw, 3.4rem);
+
+        letter-spacing: -0.035em;
+    }
+
+    .approach-heading p {
+        margin-top: 0;
+
+        color: var(--color-text-light);
+        font-size: 1.06rem;
+    }
+
+    .steps {
+        display: grid;
+
+        grid-template-columns: repeat(5, 1fr);
+
+        margin-top: 70px;
+
+        border-top: 1px solid var(--color-border);
+    }
+
+    .step {
+        padding: 25px 20px 25px 0;
+
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .step span {
+        display: block;
+
+        margin-bottom: 20px;
+
+        color: var(--color-accent);
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .step strong {
+        color: var(--color-primary);
+    }
+
+    @media (max-width: 750px) {
+        .approach-heading {
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        .steps {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
