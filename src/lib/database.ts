@@ -11,19 +11,19 @@ const requiredEnv = (name: string): string => {
 };
 
 export const db = mysql.createPool({
-    host: requiredEnv('DB_HOST'),
+    /*
+     * Connessione tramite socket Unix locale.
+     *
+     * Non utilizziamo host, porta o TLS.
+     */
 
-    port: Number(requiredEnv('DB_PORT')),
+    socketPath: process.env.DB_SOCKET_PATH || '/tmp/mysql.sock',
 
     database: requiredEnv('DB_NAME'),
 
     user: requiredEnv('DB_USER'),
 
     password: requiredEnv('DB_PASSWORD'),
-
-    ssl: {
-        rejectUnauthorized: true,
-    },
 
     waitForConnections: true,
 
