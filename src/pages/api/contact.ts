@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { verifySolution } from 'altcha-lib/v1';
+// import { verifySolution } from 'altcha-lib/v1';
 
 export const prerender = false;
 
@@ -318,7 +318,7 @@ export const POST: APIRoute = async (context) => {
          * della scadenza della challenge.
          */
 
-        let altchaValid = false;
+        /*        let altchaValid = false;
 
         try {
             altchaValid = await verifySolution(altchaPayload, hmacKey, true);
@@ -339,6 +339,16 @@ export const POST: APIRoute = async (context) => {
                 400,
             );
         }
+*/
+        /*
+         * TEST DIAGNOSTICO SITEGROUND
+         *
+         * La presenza del payload ALTCHA viene
+         * controllata, ma la firma non viene
+         * temporaneamente verificata.
+         */
+
+        console.log('ALTCHA payload ricevuto:', altchaPayload.length);
 
         /*
          * DATI DEL MODULO
