@@ -1,5 +1,4 @@
 import type { APIRoute } from 'astro';
-// import { verifySolution } from 'altcha-lib/v1';
 
 export const prerender = false;
 
@@ -318,14 +317,34 @@ export const POST: APIRoute = async (context) => {
          * della scadenza della challenge.
          */
 
-        /*        let altchaValid = false;
+        /*
+         * Verifica ALTCHA.
+         *
+         * L'import viene eseguito dinamicamente
+         * perché SiteGround non riesce a caricare
+         * correttamente altcha-lib/v1 tramite
+         * import statico all'inizializzazione
+         * della route.
+         */
+
+        let altchaValid = false;
 
         try {
+            const { verifySolution } = await import('altcha-lib/v1');
+
             altchaValid = await verifySolution(altchaPayload, hmacKey, true);
         } catch (error) {
-            console.warn('Verifica ALTCHA fallita:', error);
+            console.error('Errore durante la verifica ALTCHA:', error);
 
-            altchaValid = false;
+            return jsonResponse(
+                {
+                    success: false,
+
+                    message:
+                        'Non è stato possibile completare la verifica antispam. Riprova.',
+                },
+                500,
+            );
         }
 
         if (!altchaValid) {
@@ -339,16 +358,6 @@ export const POST: APIRoute = async (context) => {
                 400,
             );
         }
-*/
-        /*
-         * TEST DIAGNOSTICO SITEGROUND
-         *
-         * La presenza del payload ALTCHA viene
-         * controllata, ma la firma non viene
-         * temporaneamente verificata.
-         */
-
-        console.log('ALTCHA payload ricevuto:', altchaPayload.length);
 
         /*
          * DATI DEL MODULO
