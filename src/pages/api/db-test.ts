@@ -36,6 +36,7 @@ export const GET: APIRoute = async ({ request }) => {
         const dbError = error as {
             code?: string;
             errno?: number;
+            message?: string;
         };
 
         console.error('Errore connessione MySQL:', error);
@@ -46,6 +47,7 @@ export const GET: APIRoute = async ({ request }) => {
                 database: 'unavailable',
                 errorCode: dbError.code ?? 'UNKNOWN',
                 errorNumber: dbError.errno ?? null,
+                errorMessage: dbError.message ?? 'Errore sconosciuto',
             },
             { status: 503 },
         );
