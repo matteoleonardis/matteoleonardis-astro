@@ -32,6 +32,26 @@
                         <strong>Controlla i campi indicati.</strong>
                     </div>
 
+                    <!--
+                        Campo esca antispam.
+
+                        Un visitatore reale non lo vede e non lo compila.
+                        Se viene valorizzato, l'endpoint considera
+                        la richiesta generata da un programma automatico.
+                    -->
+
+                    <div class="honeypot" aria-hidden="true">
+                        <label for="website">Sito Internet</label>
+
+                        <input
+                            id="website"
+                            name="website"
+                            type="text"
+                            tabindex="-1"
+                            autocomplete="off"
+                        />
+                    </div>
+
                     <div class="form-row">
                         <div class="field">
                             <label for="name">Nome</label>
@@ -113,6 +133,29 @@
                         ></textarea>
 
                         <p id="message-error" class="field-error"></p>
+                    </div>
+
+                    <!--
+                        ALTCHA riceve la challenge tramite JavaScript.
+
+                        La versione installata non usa challengeurl:
+                        Contact.astro recupera /api/altcha e chiama
+                        configure({ challenge }).
+                    -->
+
+                    <div class="altcha-field">
+                        <altcha-widget
+                            type="switch"
+                            id="altcha-widget"
+                            name="altcha"
+                        ></altcha-widget>
+
+                        <p
+                            id="altcha-error"
+                            class="altcha-error"
+                            role="alert"
+                            hidden
+                        ></p>
                     </div>
 
                     <div class="form-actions">
@@ -206,6 +249,8 @@
     }
 
     .contact-form {
+        position: relative;
+
         text-align: left;
     }
 
@@ -215,7 +260,6 @@
 
     .form-errors {
         margin: 0 0 28px;
-
         padding: 14px 18px;
 
         color: #8f1d14;
@@ -231,6 +275,33 @@
     .form-errors:focus-visible {
         outline: 2px solid #b42318;
         outline-offset: 3px;
+    }
+
+    /*
+     * Campo esca
+     *
+     * Non usiamo display: none perché alcuni programmi
+     * automatici riconoscono e ignorano facilmente
+     * i campi nascosti in questo modo.
+     */
+
+    .honeypot {
+        position: absolute !important;
+
+        width: 1px !important;
+        height: 1px !important;
+
+        margin: -1px !important;
+        padding: 0 !important;
+
+        overflow: hidden !important;
+
+        clip: rect(0 0 0 0) !important;
+        clip-path: inset(50%) !important;
+
+        border: 0 !important;
+
+        white-space: nowrap !important;
     }
 
     /*
@@ -361,6 +432,29 @@
     }
 
     /*
+     * ALTCHA
+     */
+
+    .altcha-field {
+        margin: 4px 0 24px;
+    }
+
+    altcha-widget {
+        display: block;
+
+        max-width: 100%;
+    }
+
+    .altcha-error {
+        margin: 8px 0 0;
+
+        color: #b42318;
+
+        font-size: 0.875rem;
+        line-height: 1.4;
+    }
+
+    /*
      * Pulsante di invio
      */
 
@@ -389,7 +483,6 @@
 
     .form-success {
         margin: 25px 0 0;
-
         padding: 14px 18px;
 
         color: var(--color-primary);
@@ -397,7 +490,6 @@
         background: rgba(184, 245, 0, 0.16);
 
         border: 1px solid rgba(184, 245, 0, 0.5);
-
         border-radius: 6px;
 
         font-size: 0.9rem;
@@ -456,11 +548,29 @@
 </style>
 
 <script>
+    import 'altcha';
+    import 'altcha/i18n/it';
     interface ContactResponse {
         success?: boolean;
         field?: string;
         message?: string;
     }
+
+    interface AltchaChallenge {
+        algorithm: string;
+        challenge: string;
+        maxnumber: number;
+        salt: string;
+        signature: string;
+    }
+
+    type AltchaWidget = HTMLElement & {
+        configure: (options: Record<string, unknown>) => void;
+
+        reset: () => void;
+
+        getState: () => string;
+    };
 
     const toggle = document.querySelector<HTMLButtonElement>('#contact-toggle');
 
@@ -470,12 +580,137 @@
 
     const form = document.querySelector<HTMLFormElement>('#contact-form');
 
+    const altchaWidget = document.querySelector<AltchaWidget>('#altcha-widget');
+
+    const altchaError = document.querySelector<HTMLElement>('#altcha-error');
+
+    let altchaInitializationId = 0;
+
+    /*
+     * Mostra un messaggio relativo ad ALTCHA.
+     */
+
+    const showAltchaError = (message: string) => {
+        if (!altchaError) {
+            return;
+        }
+
+        altchaError.textContent = message;
+        altchaError.hidden = false;
+    };
+
+    /*
+     * Nasconde l'eventuale errore ALTCHA.
+     */
+
+    const clearAltchaError = () => {
+        if (!altchaError) {
+            return;
+        }
+
+        altchaError.textContent = '';
+        altchaError.hidden = true;
+    };
+
+    /*
+     * Recupera una nuova challenge dal server
+     * e la passa al componente ALTCHA 2.8.
+     */
+
+    const initializeAltcha = async (): Promise<boolean> => {
+        if (!altchaWidget) {
+            showAltchaError('La verifica antispam non è disponibile.');
+
+            return false;
+        }
+
+        /*
+         * L'identificatore evita che una risposta
+         * più vecchia sovrascriva una challenge
+         * richiesta successivamente.
+         */
+
+        const currentInitializationId = ++altchaInitializationId;
+
+        clearAltchaError();
+
+        try {
+            const response = await fetch('/api/altcha', {
+                method: 'GET',
+
+                headers: {
+                    Accept: 'application/json',
+                },
+
+                cache: 'no-store',
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const contentType = response.headers.get('content-type') ?? '';
+
+            if (!contentType.toLowerCase().includes('application/json')) {
+                throw new Error('La challenge ALTCHA non è in formato JSON.');
+            }
+
+            const challenge = (await response.json()) as AltchaChallenge;
+
+            /*
+             * Verifica minima della struttura
+             * restituita dall'endpoint.
+             */
+
+            if (
+                !challenge.algorithm ||
+                !challenge.challenge ||
+                !challenge.maxnumber ||
+                !challenge.salt ||
+                !challenge.signature
+            ) {
+                throw new Error('La challenge ALTCHA non è completa.');
+            }
+
+            /*
+             * Ignora una risposta superata
+             * da una richiesta più recente.
+             */
+
+            if (currentInitializationId !== altchaInitializationId) {
+                return false;
+            }
+
+            /*
+             * Azzera l'eventuale prova precedente
+             * e passa la nuova challenge.
+             */
+
+            altchaWidget.reset();
+
+            altchaWidget.configure({
+                challenge,
+                language: 'it',
+            });
+
+            return true;
+        } catch (error) {
+            console.error('Impossibile inizializzare ALTCHA:', error);
+
+            showAltchaError(
+                'La verifica antispam non è disponibile. Riprova più tardi.',
+            );
+
+            return false;
+        }
+    };
+
     /*
      * Apertura e chiusura del modulo
      */
 
     if (toggle && wrapper) {
-        toggle.addEventListener('click', () => {
+        toggle.addEventListener('click', async () => {
             const isOpen = wrapper.classList.toggle('open');
 
             toggle.setAttribute('aria-expanded', String(isOpen));
@@ -484,6 +719,13 @@
                 wrapper.removeAttribute('inert');
 
                 toggle.textContent = 'Chiudi';
+
+                /*
+                 * Generiamo una challenge nuova
+                 * ogni volta che il modulo viene aperto.
+                 */
+
+                await initializeAltcha();
             } else {
                 wrapper.setAttribute('inert', '');
 
@@ -499,7 +741,7 @@
     if (form) {
         const fields = form.querySelectorAll<
             HTMLInputElement | HTMLTextAreaElement
-        >('input, textarea');
+        >('input:not([name="website"]), textarea');
 
         const errorSummary = form.querySelector<HTMLElement>('#form-errors');
 
@@ -513,7 +755,7 @@
             submitButton?.textContent.trim() || 'Invia il messaggio';
 
         /*
-         * Riepilogo standard degli errori.
+         * Ripristina il riepilogo standard.
          */
 
         const resetErrorSummary = () => {
@@ -526,7 +768,7 @@
         };
 
         /*
-         * Errore generale.
+         * Mostra un errore generale.
          */
 
         const showGeneralError = (message: string) => {
@@ -542,7 +784,7 @@
         };
 
         /*
-         * Messaggio appropriato
+         * Restituisce il messaggio appropriato
          * per un singolo campo.
          */
 
@@ -585,7 +827,7 @@
         };
 
         /*
-         * Validazione di un singolo campo.
+         * Valida un singolo campo.
          */
 
         const validateField = (
@@ -598,7 +840,8 @@
             }
 
             /*
-             * Campo facoltativo vuoto.
+             * Un campo facoltativo vuoto
+             * non deve essere evidenziato.
              */
 
             if (!field.required && field.value.trim() === '') {
@@ -709,14 +952,12 @@
         };
 
         /*
-         * Stato di invio.
-         *
-         * Viene disabilitato SOLTANTO
-         * il pulsante di invio.
-         *
-         * Gli input rimangono attivi perché
-         * i controlli disabled non vengono
-         * inclusi in FormData.
+         * Durante l'invio viene disabilitato
+         * soltanto il pulsante.
+
+         * I campi devono rimanere attivi perché
+         * gli elementi disabled non vengono inclusi
+         * in FormData.
          */
 
         const setSubmitting = (isSubmitting: boolean) => {
@@ -732,8 +973,8 @@
         };
 
         /*
-         * Validazione quando viene
-         * lasciato un campo.
+         * Validazione quando un campo
+         * perde il focus.
          */
 
         fields.forEach((field) => {
@@ -742,8 +983,9 @@
             });
 
             /*
-             * Aggiornamento immediato
-             * se il campo era in errore.
+             * Se il campo era in errore,
+             * ne aggiorniamo lo stato mentre
+             * viene corretto.
              */
 
             field.addEventListener('input', () => {
@@ -790,10 +1032,6 @@
                 }
             });
 
-            /*
-             * Sono presenti errori.
-             */
-
             if (!formIsValid) {
                 if (errorSummary) {
                     errorSummary.hidden = false;
@@ -809,14 +1047,31 @@
             }
 
             /*
-             * IMPORTANTE:
-             *
-             * FormData viene creato PRIMA
-             * di entrare nello stato
-             * "Invio in corso".
+             * I dati vengono raccolti prima
+             * di disabilitare il pulsante.
              */
 
             const formData = new FormData(form);
+
+            const altchaPayload = formData.get('altcha');
+
+            /*
+             * ALTCHA deve avere inserito
+             * una prova nel campo nascosto.
+             */
+
+            if (
+                typeof altchaPayload !== 'string' ||
+                altchaPayload.trim() === ''
+            ) {
+                showAltchaError(
+                    'Attendi il completamento della verifica antispam.',
+                );
+
+                return;
+            }
+
+            clearAltchaError();
 
             const payload = {
                 name: formData.get('name') ?? '',
@@ -828,12 +1083,19 @@
                 phone: formData.get('phone') ?? '',
 
                 message: formData.get('message') ?? '',
-            };
 
-            /*
-             * Ora possiamo impedire
-             * un secondo submit.
-             */
+                /*
+                 * Campo esca.
+                 */
+
+                website: formData.get('website') ?? '',
+
+                /*
+                 * Soluzione ALTCHA.
+                 */
+
+                altcha: altchaPayload,
+            };
 
             setSubmitting(true);
 
@@ -858,14 +1120,22 @@
                     );
                 }
 
-                /*
-                 * Errore restituito
-                 * dall'endpoint.
-                 */
-
                 if (!response.ok) {
                     if (result.field && result.message) {
                         showServerFieldError(result.field, result.message);
+
+                        return;
+                    }
+
+                    /*
+                     * Se la prova è scaduta o non valida,
+                     * prepariamo una challenge nuova.
+                     */
+
+                    if (result.message?.toLowerCase().includes('antispam')) {
+                        showAltchaError(result.message);
+
+                        await initializeAltcha();
 
                         return;
                     }
@@ -877,7 +1147,7 @@
                 }
 
                 /*
-                 * Risposta valida.
+                 * Invio accettato dal server.
                  */
 
                 if (successMessage) {
@@ -903,16 +1173,22 @@
                 }
 
                 /*
-                 * Il server ha ricevuto
-                 * correttamente i dati.
-                 *
-                 * Ora possiamo pulire
-                 * il modulo.
+                 * Pulizia del modulo.
                  */
 
                 form.reset();
 
                 resetFieldStates();
+
+                /*
+                 * Una prova ALTCHA non deve essere
+                 * riutilizzata. Prepariamo quindi
+                 * una nuova challenge.
+                 */
+
+                altchaWidget?.reset();
+
+                await initializeAltcha();
             } catch (error) {
                 const message =
                     error instanceof Error

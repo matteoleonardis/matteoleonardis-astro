@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",
+    "altcha": "^3.8.0",
+    "altcha-lib": "^2.10.0",
     "astro": "^7.4.14"
   },
   "devDependencies": {
