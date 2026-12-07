@@ -21,6 +21,10 @@ export const db = mysql.createPool({
 
     password: requiredEnv('DB_PASSWORD'),
 
+    ssl: {
+        rejectUnauthorized: true,
+    },
+
     waitForConnections: true,
 
     connectionLimit: 5,
