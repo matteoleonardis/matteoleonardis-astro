@@ -16,7 +16,12 @@
 
         <div id="contact-form-wrapper" class="form-wrapper" inert>
             <div class="form-inner">
-                <form id="contact-form" class="contact-form" novalidate>
+                <form
+                    id="contact-form"
+                    class="contact-form"
+                    method="post"
+                    novalidate
+                >
                     <div
                         id="form-errors"
                         class="form-errors"
@@ -36,6 +41,7 @@
                                 name="name"
                                 type="text"
                                 autocomplete="name"
+                                maxlength="150"
                                 required
                             />
 
@@ -45,7 +51,7 @@
                         <div class="field">
                             <label for="company">
                                 Azienda
-                                <span> facoltativo</span>
+                                <span>facoltativo</span>
                             </label>
 
                             <input
@@ -53,6 +59,7 @@
                                 name="company"
                                 type="text"
                                 autocomplete="organization"
+                                maxlength="200"
                             />
                         </div>
                     </div>
@@ -69,6 +76,7 @@
                                 inputmode="email"
                                 autocapitalize="none"
                                 spellcheck="false"
+                                maxlength="254"
                                 required
                             />
 
@@ -78,7 +86,7 @@
                         <div class="field">
                             <label for="phone">
                                 Telefono
-                                <span> facoltativo</span>
+                                <span>facoltativo</span>
                             </label>
 
                             <input
@@ -87,6 +95,7 @@
                                 type="tel"
                                 autocomplete="tel"
                                 inputmode="tel"
+                                maxlength="50"
                             />
                         </div>
                     </div>
@@ -99,6 +108,7 @@
                             name="message"
                             rows="6"
                             minlength="10"
+                            maxlength="5000"
                             required
                         ></textarea>
 
@@ -115,11 +125,10 @@
                         id="form-success"
                         class="form-success"
                         role="status"
+                        aria-live="polite"
+                        tabindex="-1"
                         hidden
-                    >
-                        Il modulo è compilato correttamente. L'invio non è
-                        ancora attivo.
-                    </p>
+                    ></p>
                 </form>
             </div>
         </div>
@@ -153,13 +162,16 @@
 
     h2 {
         max-width: 800px;
+
         margin: 15px auto 35px;
 
         font-size: clamp(2.5rem, 5vw, 4rem);
         letter-spacing: -0.04em;
     }
 
-    /* Apertura del modulo */
+    /*
+     * Apertura del modulo
+     */
 
     .form-wrapper {
         display: grid;
@@ -186,6 +198,7 @@
 
     .form-inner {
         min-height: 0;
+
         overflow: hidden;
 
         margin: -4px;
@@ -196,10 +209,13 @@
         text-align: left;
     }
 
-    /* Riepilogo degli errori */
+    /*
+     * Riepilogo degli errori
+     */
 
     .form-errors {
         margin: 0 0 28px;
+
         padding: 14px 18px;
 
         color: #8f1d14;
@@ -212,12 +228,14 @@
         line-height: 1.5;
     }
 
-    .form-errors:focus {
-        outline: 3px solid #b42318;
+    .form-errors:focus-visible {
+        outline: 2px solid #b42318;
         outline-offset: 3px;
     }
 
-    /* Struttura del modulo */
+    /*
+     * Struttura del modulo
+     */
 
     .form-row {
         display: grid;
@@ -249,7 +267,9 @@
         font-weight: 400;
     }
 
-    /* Campi */
+    /*
+     * Campi
+     */
 
     input,
     textarea {
@@ -290,7 +310,9 @@
         outline-offset: 2px;
     }
 
-    /* Errori dei singoli campi */
+    /*
+     * Errori dei singoli campi
+     */
 
     .field-error {
         min-height: 1.4em;
@@ -329,14 +351,18 @@
         outline-color: #b42318;
     }
 
-    /* Campo valido */
+    /*
+     * Campo valido
+     */
 
     .field.valid input,
     .field.valid textarea {
         border-color: var(--gradient-2);
     }
 
-    /* Pulsante di invio */
+    /*
+     * Pulsante di invio
+     */
 
     .form-actions {
         margin-top: 8px;
@@ -349,10 +375,21 @@
         box-shadow: 0 0 0 1px var(--color-background-alt);
     }
 
-    /* Messaggio di prova */
+    .button:disabled {
+        cursor: wait;
+
+        opacity: 0.72;
+
+        transform: none;
+    }
+
+    /*
+     * Messaggio di conferma
+     */
 
     .form-success {
         margin: 25px 0 0;
+
         padding: 14px 18px;
 
         color: var(--color-primary);
@@ -360,13 +397,21 @@
         background: rgba(184, 245, 0, 0.16);
 
         border: 1px solid rgba(184, 245, 0, 0.5);
+
         border-radius: 6px;
 
         font-size: 0.9rem;
         line-height: 1.5;
     }
 
-    /* Dispositivi mobili */
+    .form-success:focus-visible {
+        outline: 2px solid var(--gradient-2);
+        outline-offset: 3px;
+    }
+
+    /*
+     * Dispositivi mobili
+     */
 
     @media (max-width: 650px) {
         .contact {
@@ -389,14 +434,18 @@
         }
 
         .form-actions .button {
+            width: 100%;
             min-height: 48px;
+
             padding: 12px 20px;
 
             font-size: 0.95rem;
         }
     }
 
-    /* Riduzione delle animazioni */
+    /*
+     * Riduzione delle animazioni
+     */
 
     @media (prefers-reduced-motion: reduce) {
         .form-wrapper,
@@ -407,6 +456,12 @@
 </style>
 
 <script>
+    interface ContactResponse {
+        success?: boolean;
+        field?: string;
+        message?: string;
+    }
+
     const toggle = document.querySelector<HTMLButtonElement>('#contact-toggle');
 
     const wrapper = document.querySelector<HTMLElement>(
@@ -438,7 +493,7 @@
     }
 
     /*
-     * Validazione del modulo
+     * Validazione e invio
      */
 
     if (form) {
@@ -450,9 +505,45 @@
 
         const successMessage = form.querySelector<HTMLElement>('#form-success');
 
+        const submitButton = form.querySelector<HTMLButtonElement>(
+            'button[type="submit"]',
+        );
+
+        const originalButtonText =
+            submitButton?.textContent.trim() || 'Invia il messaggio';
+
         /*
-         * Restituisce il messaggio appropriato
-         * in base all'errore del campo.
+         * Riepilogo standard degli errori.
+         */
+
+        const resetErrorSummary = () => {
+            if (!errorSummary) {
+                return;
+            }
+
+            errorSummary.innerHTML =
+                '<strong>Controlla i campi indicati.</strong>';
+        };
+
+        /*
+         * Errore generale.
+         */
+
+        const showGeneralError = (message: string) => {
+            if (!errorSummary) {
+                return;
+            }
+
+            errorSummary.textContent = message;
+
+            errorSummary.hidden = false;
+
+            errorSummary.focus();
+        };
+
+        /*
+         * Messaggio appropriato
+         * per un singolo campo.
          */
 
         const getErrorMessage = (
@@ -486,11 +577,15 @@
                 return 'Il messaggio deve contenere almeno 10 caratteri.';
             }
 
+            if (field.validity.tooLong) {
+                return 'Il contenuto inserito è troppo lungo.';
+            }
+
             return '';
         };
 
         /*
-         * Valida un singolo campo.
+         * Validazione di un singolo campo.
          */
 
         const validateField = (
@@ -503,8 +598,7 @@
             }
 
             /*
-             * I campi facoltativi vuoti
-             * sono validi.
+             * Campo facoltativo vuoto.
              */
 
             if (!field.required && field.value.trim() === '') {
@@ -524,6 +618,7 @@
 
             if (errorMessage) {
                 parent.classList.add('invalid');
+
                 parent.classList.remove('valid');
 
                 field.setAttribute('aria-invalid', 'true');
@@ -538,6 +633,7 @@
             }
 
             parent.classList.remove('invalid');
+
             parent.classList.add('valid');
 
             field.removeAttribute('aria-invalid');
@@ -552,8 +648,92 @@
         };
 
         /*
-         * Validazione quando l'utente
-         * lascia un campo.
+         * Visualizza un errore restituito
+         * dal server sul campo appropriato.
+         */
+
+        const showServerFieldError = (fieldName: string, message: string) => {
+            const field = form.elements.namedItem(fieldName);
+
+            if (
+                !(field instanceof HTMLInputElement) &&
+                !(field instanceof HTMLTextAreaElement)
+            ) {
+                showGeneralError(message);
+
+                return;
+            }
+
+            const parent = field.closest<HTMLElement>('.field');
+
+            const errorElement =
+                parent?.querySelector<HTMLElement>('.field-error');
+
+            parent?.classList.add('invalid');
+
+            parent?.classList.remove('valid');
+
+            field.setAttribute('aria-invalid', 'true');
+
+            if (errorElement) {
+                errorElement.textContent = message;
+
+                field.setAttribute('aria-describedby', errorElement.id);
+            }
+
+            field.focus();
+        };
+
+        /*
+         * Ripristina gli stati grafici
+         * dei campi.
+         */
+
+        const resetFieldStates = () => {
+            fields.forEach((field) => {
+                const parent = field.closest<HTMLElement>('.field');
+
+                const errorElement =
+                    parent?.querySelector<HTMLElement>('.field-error');
+
+                parent?.classList.remove('valid', 'invalid');
+
+                field.removeAttribute('aria-invalid');
+
+                field.removeAttribute('aria-describedby');
+
+                if (errorElement) {
+                    errorElement.textContent = '';
+                }
+            });
+        };
+
+        /*
+         * Stato di invio.
+         *
+         * Viene disabilitato SOLTANTO
+         * il pulsante di invio.
+         *
+         * Gli input rimangono attivi perché
+         * i controlli disabled non vengono
+         * inclusi in FormData.
+         */
+
+        const setSubmitting = (isSubmitting: boolean) => {
+            if (submitButton) {
+                submitButton.disabled = isSubmitting;
+
+                submitButton.textContent = isSubmitting
+                    ? 'Invio in corso...'
+                    : originalButtonText;
+            }
+
+            form.setAttribute('aria-busy', String(isSubmitting));
+        };
+
+        /*
+         * Validazione quando viene
+         * lasciato un campo.
          */
 
         fields.forEach((field) => {
@@ -562,9 +742,8 @@
             });
 
             /*
-             * Se il campo è già in errore,
-             * la validazione viene aggiornata
-             * mentre l'utente lo corregge.
+             * Aggiornamento immediato
+             * se il campo era in errore.
              */
 
             field.addEventListener('input', () => {
@@ -574,28 +753,36 @@
                     validateField(field);
                 }
 
-                /*
-                 * Dopo una modifica nascondiamo
-                 * l'eventuale conferma precedente.
-                 */
-
                 if (successMessage) {
                     successMessage.hidden = true;
+                }
+
+                if (errorSummary && !parent?.classList.contains('invalid')) {
+                    errorSummary.hidden = true;
+
+                    resetErrorSummary();
                 }
             });
         });
 
         /*
-         * Controllo completo al submit.
-         *
-         * Per ora il modulo non viene
-         * realmente inviato.
+         * Invio del modulo.
          */
 
-        form.addEventListener('submit', (event) => {
+        form.addEventListener('submit', async (event) => {
             event.preventDefault();
 
             let formIsValid = true;
+
+            resetErrorSummary();
+
+            if (successMessage) {
+                successMessage.hidden = true;
+            }
+
+            /*
+             * Validazione locale.
+             */
 
             fields.forEach((field) => {
                 if (!validateField(field)) {
@@ -604,15 +791,10 @@
             });
 
             /*
-             * Almeno un campo contiene
-             * un errore.
+             * Sono presenti errori.
              */
 
             if (!formIsValid) {
-                if (successMessage) {
-                    successMessage.hidden = true;
-                }
-
                 if (errorSummary) {
                     errorSummary.hidden = false;
 
@@ -622,34 +804,125 @@
                 return;
             }
 
-            /*
-             * Tutti i campi sono validi.
-             */
-
             if (errorSummary) {
                 errorSummary.hidden = true;
             }
 
-            if (successMessage) {
-                successMessage.hidden = false;
-
-                successMessage.scrollIntoView({
-                    behavior: window.matchMedia(
-                        '(prefers-reduced-motion: reduce)',
-                    ).matches
-                        ? 'auto'
-                        : 'smooth',
-
-                    block: 'nearest',
-                });
-            }
-
             /*
-             * Nessun invio viene eseguito
-             * in questa fase.
+             * IMPORTANTE:
+             *
+             * FormData viene creato PRIMA
+             * di entrare nello stato
+             * "Invio in corso".
              */
 
-            console.log('Modulo valido. Invio disabilitato.');
+            const formData = new FormData(form);
+
+            const payload = {
+                name: formData.get('name') ?? '',
+
+                company: formData.get('company') ?? '',
+
+                email: formData.get('email') ?? '',
+
+                phone: formData.get('phone') ?? '',
+
+                message: formData.get('message') ?? '',
+            };
+
+            /*
+             * Ora possiamo impedire
+             * un secondo submit.
+             */
+
+            setSubmitting(true);
+
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+
+                    body: JSON.stringify(payload),
+                });
+
+                let result: ContactResponse;
+
+                try {
+                    result = await response.json();
+                } catch {
+                    throw new Error(
+                        'Il server ha restituito una risposta non valida.',
+                    );
+                }
+
+                /*
+                 * Errore restituito
+                 * dall'endpoint.
+                 */
+
+                if (!response.ok) {
+                    if (result.field && result.message) {
+                        showServerFieldError(result.field, result.message);
+
+                        return;
+                    }
+
+                    throw new Error(
+                        result.message ||
+                            'Non è stato possibile inviare il messaggio.',
+                    );
+                }
+
+                /*
+                 * Risposta valida.
+                 */
+
+                if (successMessage) {
+                    successMessage.textContent =
+                        result.message ||
+                        'Il messaggio è stato ricevuto correttamente.';
+
+                    successMessage.hidden = false;
+
+                    successMessage.scrollIntoView({
+                        behavior: window.matchMedia(
+                            '(prefers-reduced-motion: reduce)',
+                        ).matches
+                            ? 'auto'
+                            : 'smooth',
+
+                        block: 'nearest',
+                    });
+
+                    successMessage.focus({
+                        preventScroll: true,
+                    });
+                }
+
+                /*
+                 * Il server ha ricevuto
+                 * correttamente i dati.
+                 *
+                 * Ora possiamo pulire
+                 * il modulo.
+                 */
+
+                form.reset();
+
+                resetFieldStates();
+            } catch (error) {
+                const message =
+                    error instanceof Error
+                        ? error.message
+                        : 'Si è verificato un errore. Riprova.';
+
+                showGeneralError(message);
+            } finally {
+                setSubmitting(false);
+            }
         });
     }
 </script>

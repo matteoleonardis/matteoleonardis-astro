@@ -18,7 +18,7 @@ const {
 
         <title>{title}</title>
         <meta name="description" content={description} />
-
+        <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
         <meta name="robots" content="index, follow" />
         <meta name="theme-color" content="#0b2e4f" />
 
