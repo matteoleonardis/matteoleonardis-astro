@@ -3,6 +3,10 @@ import { verifySolution } from 'altcha-lib/v1';
 
 export const prerender = false;
 
+/*
+ * Struttura dei dati ricevuti dal browser.
+ */
+
 interface ContactData {
     name?: unknown;
     company?: unknown;
@@ -17,6 +21,11 @@ interface ContactData {
     altcha?: unknown;
 }
 
+/*
+ * Struttura utilizzata dal limite
+ * di frequenza in memoria.
+ */
+
 interface RateLimitEntry {
     count: number;
     resetAt: number;
@@ -27,22 +36,29 @@ interface RateLimitEntry {
  *
  * 5 richieste ogni 10 minuti
  * per indirizzo di origine.
- *
- * La memoria viene azzerata quando il processo
- * Node viene riavviato. È comunque utile come
- * primo livello; in seguito potremo renderla
- * persistente se necessario.
  */
 
 const RATE_LIMIT_MAX = 5;
 
 const RATE_LIMIT_WINDOW = 10 * 60 * 1000;
 
+/*
+ * Archivio temporaneo in memoria.
+ *
+ * Viene azzerato se il processo Node
+ * viene riavviato.
+ */
+
 const rateLimits = new Map<string, RateLimitEntry>();
+
+/*
+ * Genera sempre risposte JSON.
+ */
 
 const jsonResponse = (data: object, status = 200) => {
     return new Response(JSON.stringify(data), {
         status,
+
         headers: {
             'Content-Type': 'application/json; charset=utf-8',
 
@@ -51,13 +67,18 @@ const jsonResponse = (data: object, status = 200) => {
     });
 };
 
+/*
+ * Converte un valore sconosciuto
+ * in una stringa ripulita.
+ */
+
 const getString = (value: unknown): string => {
     return typeof value === 'string' ? value.trim() : '';
 };
 
 /*
- * Pulisce periodicamente le voci scadute,
- * evitando che la Map cresca indefinitamente.
+ * Elimina dal contatore le voci
+ * ormai scadute.
  */
 
 const cleanExpiredRateLimits = (now: number) => {
@@ -67,6 +88,10 @@ const cleanExpiredRateLimits = (now: number) => {
         }
     }
 };
+
+/*
+ * Controllo del limite di frequenza.
+ */
 
 const checkRateLimit = (
     key: string,
@@ -80,9 +105,15 @@ const checkRateLimit = (
 
     const current = rateLimits.get(key);
 
+    /*
+     * Prima richiesta oppure
+     * intervallo precedente scaduto.
+     */
+
     if (!current || current.resetAt <= now) {
         rateLimits.set(key, {
             count: 1,
+
             resetAt: now + RATE_LIMIT_WINDOW,
         });
 
@@ -92,6 +123,10 @@ const checkRateLimit = (
         };
     }
 
+    /*
+     * Limite raggiunto.
+     */
+
     if (current.count >= RATE_LIMIT_MAX) {
         return {
             allowed: false,
@@ -99,6 +134,10 @@ const checkRateLimit = (
             retryAfter: Math.ceil((current.resetAt - now) / 1000),
         };
     }
+
+    /*
+     * Nuova richiesta ammessa.
+     */
 
     current.count += 1;
 
@@ -110,258 +149,358 @@ const checkRateLimit = (
     };
 };
 
-export const POST: APIRoute = async ({ request, clientAddress }) => {
-    let data: ContactData;
+/*
+ * Endpoint POST /api/contact
+ */
 
-    /*
-     * Accettiamo solo JSON.
-     */
-
-    const contentType = request.headers.get('content-type') ?? '';
-
-    if (!contentType.toLowerCase().includes('application/json')) {
-        return jsonResponse(
-            {
-                success: false,
-                message: 'Formato della richiesta non valido.',
-            },
-            415,
-        );
-    }
-
+export const POST: APIRoute = async (context) => {
     try {
-        data = await request.json();
-    } catch {
-        return jsonResponse(
-            {
-                success: false,
-                message: 'Richiesta non valida.',
-            },
-            400,
-        );
-    }
+        const { request } = context;
 
-    /*
-     * Honeypot.
-     *
-     * Se il campo website è valorizzato,
-     * fingiamo una risposta positiva ma
-     * non elaboriamo la richiesta.
-     *
-     * Non comunichiamo al bot che è stato
-     * intercettato.
-     */
+        /*
+         * Accettiamo esclusivamente JSON.
+         */
 
-    const website = getString(data.website);
+        const contentType = request.headers.get('content-type') ?? '';
 
-    if (website !== '') {
+        if (!contentType.toLowerCase().includes('application/json')) {
+            return jsonResponse(
+                {
+                    success: false,
+
+                    message: 'Formato della richiesta non valido.',
+                },
+                415,
+            );
+        }
+
+        /*
+         * Lettura del corpo JSON.
+         */
+
+        let data: ContactData;
+
+        try {
+            data = await request.json();
+        } catch {
+            return jsonResponse(
+                {
+                    success: false,
+
+                    message: 'Richiesta non valida.',
+                },
+                400,
+            );
+        }
+
+        /*
+         * HONEYPOT
+         *
+         * Il campo website è invisibile
+         * a un visitatore normale.
+         *
+         * Se viene compilato, fingiamo
+         * che la richiesta sia stata
+         * accettata senza elaborarla
+         * ulteriormente.
+         */
+
+        const website = getString(data.website);
+
+        if (website !== '') {
+            return jsonResponse({
+                success: true,
+
+                message: 'Il messaggio è stato ricevuto correttamente.',
+            });
+        }
+
+        /*
+         * RATE LIMITING
+         *
+         * SiteGround utilizza un proxy
+         * davanti all'applicazione Node.
+         *
+         * Evitiamo quindi context.clientAddress
+         * e utilizziamo gli header inoltrati
+         * esclusivamente come chiave best-effort
+         * per il limite di frequenza.
+         *
+         * Non utilizziamo questo valore come
+         * elemento di autenticazione o sicurezza
+         * critica.
+         */
+
+        const forwardedFor = request.headers.get('x-forwarded-for');
+
+        const realIp = request.headers.get('x-real-ip');
+
+        /*
+         * X-Forwarded-For può contenere
+         * più indirizzi separati da virgola.
+         */
+
+        const forwardedAddress = forwardedFor?.split(',')[0]?.trim();
+
+        const rateLimitKey = forwardedAddress || realIp || 'unknown';
+
+        const rateLimit = checkRateLimit(rateLimitKey);
+
+        if (!rateLimit.allowed) {
+            return new Response(
+                JSON.stringify({
+                    success: false,
+
+                    message:
+                        'Hai effettuato troppi tentativi. Riprova tra qualche minuto.',
+                }),
+                {
+                    status: 429,
+
+                    headers: {
+                        'Content-Type': 'application/json; charset=utf-8',
+
+                        'Cache-Control': 'no-store',
+
+                        'Retry-After': String(rateLimit.retryAfter),
+                    },
+                },
+            );
+        }
+
+        /*
+         * ALTCHA
+         *
+         * La chiave è letta dalle
+         * variabili d'ambiente:
+         *
+         * locale:
+         * .env
+         *
+         * produzione:
+         * SiteGround
+         */
+
+        const hmacKey = import.meta.env.ALTCHA_HMAC_KEY;
+
+        if (!hmacKey) {
+            console.error('ALTCHA_HMAC_KEY non configurata.');
+
+            return jsonResponse(
+                {
+                    success: false,
+
+                    message:
+                        'La protezione antispam non è disponibile. Riprova più tardi.',
+                },
+                500,
+            );
+        }
+
+        const altchaPayload = getString(data.altcha);
+
+        if (!altchaPayload) {
+            return jsonResponse(
+                {
+                    success: false,
+
+                    message: 'Verifica antispam mancante.',
+                },
+                400,
+            );
+        }
+
+        /*
+         * Verifica della proof-of-work.
+         *
+         * Il terzo argomento true
+         * abilita anche il controllo
+         * della scadenza della challenge.
+         */
+
+        let altchaValid = false;
+
+        try {
+            altchaValid = await verifySolution(altchaPayload, hmacKey, true);
+        } catch (error) {
+            console.warn('Verifica ALTCHA fallita:', error);
+
+            altchaValid = false;
+        }
+
+        if (!altchaValid) {
+            return jsonResponse(
+                {
+                    success: false,
+
+                    message:
+                        'La verifica antispam non è valida o è scaduta. Riprova.',
+                },
+                400,
+            );
+        }
+
+        /*
+         * DATI DEL MODULO
+         */
+
+        const name = getString(data.name);
+
+        const company = getString(data.company);
+
+        const email = getString(data.email);
+
+        const phone = getString(data.phone);
+
+        const message = getString(data.message);
+
+        /*
+         * VALIDAZIONE SERVER
+         *
+         * Non facciamo affidamento
+         * sulla sola validazione
+         * JavaScript del browser.
+         */
+
+        if (!name) {
+            return jsonResponse(
+                {
+                    success: false,
+
+                    field: 'name',
+
+                    message: 'Inserisci il tuo nome.',
+                },
+                400,
+            );
+        }
+
+        if (!email) {
+            return jsonResponse(
+                {
+                    success: false,
+
+                    field: 'email',
+
+                    message: 'Inserisci il tuo indirizzo e-mail.',
+                },
+                400,
+            );
+        }
+
+        /*
+         * Controllo sintattico semplice
+         * dell'indirizzo e-mail.
+         *
+         * Non tenta di stabilire se
+         * la casella esista realmente.
+         */
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+            return jsonResponse(
+                {
+                    success: false,
+
+                    field: 'email',
+
+                    message: 'Inserisci un indirizzo e-mail valido.',
+                },
+                400,
+            );
+        }
+
+        if (message.length < 10) {
+            return jsonResponse(
+                {
+                    success: false,
+
+                    field: 'message',
+
+                    message: 'Il messaggio deve contenere almeno 10 caratteri.',
+                },
+                400,
+            );
+        }
+
+        /*
+         * Limiti massimi.
+         *
+         * Sono replicati lato server
+         * perché gli attributi maxlength
+         * del browser possono essere
+         * aggirati.
+         */
+
+        if (
+            name.length > 150 ||
+            company.length > 200 ||
+            email.length > 254 ||
+            phone.length > 50 ||
+            message.length > 5000
+        ) {
+            return jsonResponse(
+                {
+                    success: false,
+
+                    message:
+                        'Uno o più campi superano la lunghezza consentita.',
+                },
+                400,
+            );
+        }
+
+        /*
+         * A questo punto la richiesta
+         * ha superato:
+         *
+         * 1. formato JSON
+         * 2. honeypot
+         * 3. rate limiting
+         * 4. ALTCHA
+         * 5. validazione server
+         *
+         * Per ora NON inviamo ancora
+         * alcuna e-mail.
+         */
+
+        console.log('Richiesta di contatto valida:', {
+            name,
+            company,
+            email,
+            phone,
+
+            messageLength: message.length,
+        });
+
         return jsonResponse({
             success: true,
+
             message: 'Il messaggio è stato ricevuto correttamente.',
         });
-    }
+    } catch (error) {
+        /*
+         * Gestione di qualunque eccezione
+         * non prevista.
+         *
+         * È particolarmente utile su
+         * SiteGround perché impedisce,
+         * quando possibile, che il browser
+         * riceva una pagina HTML generica
+         * invece del JSON atteso.
+         */
 
-    /*
-     * Limite di frequenza.
-     *
-     * clientAddress è preferibile a fidarsi
-     * direttamente di X-Forwarded-For.
-     */
-
-    const rateLimitKey = clientAddress || 'unknown';
-
-    const rateLimit = checkRateLimit(rateLimitKey);
-
-    if (!rateLimit.allowed) {
-        return new Response(
-            JSON.stringify({
-                success: false,
-                message:
-                    'Hai effettuato troppi tentativi. Riprova tra qualche minuto.',
-            }),
-            {
-                status: 429,
-
-                headers: {
-                    'Content-Type': 'application/json; charset=utf-8',
-
-                    'Cache-Control': 'no-store',
-
-                    'Retry-After': String(rateLimit.retryAfter),
-                },
-            },
-        );
-    }
-
-    /*
-     * Verifica ALTCHA.
-     */
-
-    const hmacKey = import.meta.env.ALTCHA_HMAC_KEY;
-
-    if (!hmacKey) {
-        console.error('ALTCHA_HMAC_KEY non configurata.');
+        console.error('Errore non gestito in /api/contact:', error);
 
         return jsonResponse(
             {
                 success: false,
+
                 message:
-                    'La protezione antispam non è disponibile. Riprova più tardi.',
+                    'Si è verificato un errore durante l’elaborazione della richiesta.',
             },
             500,
         );
     }
-
-    const altchaPayload = getString(data.altcha);
-
-    if (!altchaPayload) {
-        return jsonResponse(
-            {
-                success: false,
-                message: 'Verifica antispam mancante.',
-            },
-            400,
-        );
-    }
-
-    let altchaValid = false;
-
-    try {
-        altchaValid = await verifySolution(altchaPayload, hmacKey, true);
-    } catch (error) {
-        console.warn('Verifica ALTCHA fallita:', error);
-
-        altchaValid = false;
-    }
-
-    if (!altchaValid) {
-        return jsonResponse(
-            {
-                success: false,
-                message:
-                    'La verifica antispam non è valida o è scaduta. Riprova.',
-            },
-            400,
-        );
-    }
-
-    if (!altchaValid) {
-        return jsonResponse(
-            {
-                success: false,
-                message:
-                    'La verifica antispam non è valida o è scaduta. Riprova.',
-            },
-            400,
-        );
-    }
-
-    /*
-     * Dati del modulo.
-     */
-
-    const name = getString(data.name);
-
-    const company = getString(data.company);
-
-    const email = getString(data.email);
-
-    const phone = getString(data.phone);
-
-    const message = getString(data.message);
-
-    /*
-     * Validazione server.
-     */
-
-    if (!name) {
-        return jsonResponse(
-            {
-                success: false,
-                field: 'name',
-                message: 'Inserisci il tuo nome.',
-            },
-            400,
-        );
-    }
-
-    if (!email) {
-        return jsonResponse(
-            {
-                success: false,
-                field: 'email',
-                message: 'Inserisci il tuo indirizzo e-mail.',
-            },
-            400,
-        );
-    }
-
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailPattern.test(email)) {
-        return jsonResponse(
-            {
-                success: false,
-                field: 'email',
-                message: 'Inserisci un indirizzo e-mail valido.',
-            },
-            400,
-        );
-    }
-
-    if (message.length < 10) {
-        return jsonResponse(
-            {
-                success: false,
-                field: 'message',
-                message: 'Il messaggio deve contenere almeno 10 caratteri.',
-            },
-            400,
-        );
-    }
-
-    /*
-     * Limiti massimi lato server.
-     */
-
-    if (
-        name.length > 150 ||
-        company.length > 200 ||
-        email.length > 254 ||
-        phone.length > 50 ||
-        message.length > 5000
-    ) {
-        return jsonResponse(
-            {
-                success: false,
-                message: 'Uno o più campi superano la lunghezza consentita.',
-            },
-            400,
-        );
-    }
-
-    /*
-     * Per ora non inviamo ancora e-mail.
-     *
-     * Abbiamo verificato:
-     *
-     * honeypot
-     * rate limit
-     * ALTCHA
-     * campi
-     */
-
-    console.log('Richiesta di contatto valida:', {
-        name,
-        company,
-        email,
-        phone,
-        messageLength: message.length,
-    });
-
-    return jsonResponse({
-        success: true,
-
-        message: 'Il messaggio è stato ricevuto correttamente.',
-    });
 };
