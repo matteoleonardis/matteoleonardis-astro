@@ -4,11 +4,125 @@
 
         <h2>Hai un progetto, un'idea o un'esigenza da valutare?</h2>
 
-        <p>Parliamone.</p>
+        <button
+            id="contact-toggle"
+            class="button primary"
+            type="button"
+            aria-expanded="false"
+            aria-controls="contact-form-wrapper"
+        >
+            Parliamone
+        </button>
 
-        <a class="button primary" href="mailto:info@matteoleonardis.it">
-            info@matteoleonardis.it
-        </a>
+        <div id="contact-form-wrapper" class="form-wrapper" inert>
+            <div class="form-inner">
+                <form id="contact-form" class="contact-form" novalidate>
+                    <div
+                        id="form-errors"
+                        class="form-errors"
+                        role="alert"
+                        tabindex="-1"
+                        hidden
+                    >
+                        <strong>Controlla i campi indicati.</strong>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="name">Nome</label>
+
+                            <input
+                                id="name"
+                                name="name"
+                                type="text"
+                                autocomplete="name"
+                                required
+                            />
+
+                            <p id="name-error" class="field-error"></p>
+                        </div>
+
+                        <div class="field">
+                            <label for="company">
+                                Azienda
+                                <span> facoltativo</span>
+                            </label>
+
+                            <input
+                                id="company"
+                                name="company"
+                                type="text"
+                                autocomplete="organization"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="email">E-mail</label>
+
+                            <input
+                                id="email"
+                                name="email"
+                                type="email"
+                                autocomplete="email"
+                                inputmode="email"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                required
+                            />
+
+                            <p id="email-error" class="field-error"></p>
+                        </div>
+
+                        <div class="field">
+                            <label for="phone">
+                                Telefono
+                                <span> facoltativo</span>
+                            </label>
+
+                            <input
+                                id="phone"
+                                name="phone"
+                                type="tel"
+                                autocomplete="tel"
+                                inputmode="tel"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="message">Come possiamo aiutarti?</label>
+
+                        <textarea
+                            id="message"
+                            name="message"
+                            rows="6"
+                            minlength="10"
+                            required
+                        ></textarea>
+
+                        <p id="message-error" class="field-error"></p>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="button primary" type="submit">
+                            Invia il messaggio
+                        </button>
+                    </div>
+
+                    <p
+                        id="form-success"
+                        class="form-success"
+                        role="status"
+                        hidden
+                    >
+                        Il modulo è compilato correttamente. L'invio non è
+                        ancora attivo.
+                    </p>
+                </form>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -26,6 +140,8 @@
     }
 
     .section-label {
+        margin: 0;
+
         color: var(--color-accent);
 
         font-size: 0.8rem;
@@ -36,18 +152,504 @@
     }
 
     h2 {
-        margin: 15px 0;
+        max-width: 800px;
+        margin: 15px auto 35px;
 
         font-size: clamp(2.5rem, 5vw, 4rem);
-
         letter-spacing: -0.04em;
     }
 
-    p {
-        margin: 0 0 35px;
+    /* Apertura del modulo */
 
+    .form-wrapper {
+        display: grid;
+
+        grid-template-rows: 0fr;
+
+        margin-top: 0;
+
+        opacity: 0;
+
+        transition:
+            grid-template-rows 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.45s ease,
+            margin-top 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .form-wrapper.open {
+        grid-template-rows: 1fr;
+
+        margin-top: 55px;
+
+        opacity: 1;
+    }
+
+    .form-inner {
+        min-height: 0;
+        overflow: hidden;
+
+        margin: -4px;
+        padding: 4px;
+    }
+
+    .contact-form {
+        text-align: left;
+    }
+
+    /* Riepilogo degli errori */
+
+    .form-errors {
+        margin: 0 0 28px;
+        padding: 14px 18px;
+
+        color: #8f1d14;
+        background: #fff4f2;
+
+        border: 1px solid #e5a59f;
+        border-radius: 6px;
+
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .form-errors:focus {
+        outline: 3px solid #b42318;
+        outline-offset: 3px;
+    }
+
+    /* Struttura del modulo */
+
+    .form-row {
+        display: grid;
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 24px;
+    }
+
+    .field {
+        margin-bottom: 24px;
+    }
+
+    label {
+        display: block;
+
+        margin-bottom: 8px;
+
+        color: var(--color-primary);
+
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    label span {
         color: var(--color-text-light);
 
-        font-size: 1.25rem;
+        font-size: 0.78rem;
+        font-weight: 400;
+    }
+
+    /* Campi */
+
+    input,
+    textarea {
+        display: block;
+
+        width: 100%;
+
+        padding: 14px 16px;
+
+        color: var(--color-text);
+        background: #ffffff;
+
+        border: 1px solid var(--color-border);
+        border-radius: 6px;
+
+        font: inherit;
+        font-size: 1rem;
+
+        transition:
+            border-color 0.25s ease,
+            box-shadow 0.25s ease;
+    }
+
+    textarea {
+        min-height: 150px;
+
+        resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
+        border-color: var(--gradient-2);
+    }
+
+    input:focus-visible,
+    textarea:focus-visible {
+        outline: 2px solid var(--gradient-2);
+        outline-offset: 2px;
+    }
+
+    /* Errori dei singoli campi */
+
+    .field-error {
+        min-height: 1.4em;
+
+        margin: 6px 0 0;
+
+        color: #b42318;
+
+        font-size: 0.875rem;
+        line-height: 1.4;
+
+        opacity: 0;
+
+        transform: translateY(-3px);
+
+        transition:
+            opacity 0.2s ease,
+            transform 0.2s ease;
+    }
+
+    .field.invalid .field-error {
+        opacity: 1;
+
+        transform: translateY(0);
+    }
+
+    .field.invalid input,
+    .field.invalid textarea {
+        border-color: #b42318;
+
+        box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.08);
+    }
+
+    .field.invalid input:focus-visible,
+    .field.invalid textarea:focus-visible {
+        outline-color: #b42318;
+    }
+
+    /* Campo valido */
+
+    .field.valid input,
+    .field.valid textarea {
+        border-color: var(--gradient-2);
+    }
+
+    /* Pulsante di invio */
+
+    .form-actions {
+        margin-top: 8px;
+    }
+
+    .button:focus-visible {
+        outline: 2px solid var(--gradient-2);
+        outline-offset: 3px;
+
+        box-shadow: 0 0 0 1px var(--color-background-alt);
+    }
+
+    /* Messaggio di prova */
+
+    .form-success {
+        margin: 25px 0 0;
+        padding: 14px 18px;
+
+        color: var(--color-primary);
+
+        background: rgba(184, 245, 0, 0.16);
+
+        border: 1px solid rgba(184, 245, 0, 0.5);
+        border-radius: 6px;
+
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    /* Dispositivi mobili */
+
+    @media (max-width: 650px) {
+        .contact {
+            padding: 85px 0;
+        }
+
+        .form-wrapper.open {
+            margin-top: 40px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+
+            gap: 0;
+        }
+
+        input,
+        textarea {
+            font-size: 1rem;
+        }
+
+        .form-actions .button {
+            min-height: 48px;
+            padding: 12px 20px;
+
+            font-size: 0.95rem;
+        }
+    }
+
+    /* Riduzione delle animazioni */
+
+    @media (prefers-reduced-motion: reduce) {
+        .form-wrapper,
+        .field-error {
+            transition: none;
+        }
     }
 </style>
+
+<script>
+    const toggle = document.querySelector<HTMLButtonElement>('#contact-toggle');
+
+    const wrapper = document.querySelector<HTMLElement>(
+        '#contact-form-wrapper',
+    );
+
+    const form = document.querySelector<HTMLFormElement>('#contact-form');
+
+    /*
+     * Apertura e chiusura del modulo
+     */
+
+    if (toggle && wrapper) {
+        toggle.addEventListener('click', () => {
+            const isOpen = wrapper.classList.toggle('open');
+
+            toggle.setAttribute('aria-expanded', String(isOpen));
+
+            if (isOpen) {
+                wrapper.removeAttribute('inert');
+
+                toggle.textContent = 'Chiudi';
+            } else {
+                wrapper.setAttribute('inert', '');
+
+                toggle.textContent = 'Parliamone';
+            }
+        });
+    }
+
+    /*
+     * Validazione del modulo
+     */
+
+    if (form) {
+        const fields = form.querySelectorAll<
+            HTMLInputElement | HTMLTextAreaElement
+        >('input, textarea');
+
+        const errorSummary = form.querySelector<HTMLElement>('#form-errors');
+
+        const successMessage = form.querySelector<HTMLElement>('#form-success');
+
+        /*
+         * Restituisce il messaggio appropriato
+         * in base all'errore del campo.
+         */
+
+        const getErrorMessage = (
+            field: HTMLInputElement | HTMLTextAreaElement,
+        ): string => {
+            if (field.validity.valueMissing) {
+                switch (field.name) {
+                    case 'name':
+                        return 'Inserisci il tuo nome.';
+
+                    case 'email':
+                        return 'Inserisci il tuo indirizzo e-mail.';
+
+                    case 'message':
+                        return 'Scrivi un breve messaggio.';
+
+                    default:
+                        return 'Questo campo è obbligatorio.';
+                }
+            }
+
+            if (
+                field instanceof HTMLInputElement &&
+                field.type === 'email' &&
+                field.validity.typeMismatch
+            ) {
+                return 'Inserisci un indirizzo e-mail valido.';
+            }
+
+            if (field.name === 'message' && field.validity.tooShort) {
+                return 'Il messaggio deve contenere almeno 10 caratteri.';
+            }
+
+            return '';
+        };
+
+        /*
+         * Valida un singolo campo.
+         */
+
+        const validateField = (
+            field: HTMLInputElement | HTMLTextAreaElement,
+        ): boolean => {
+            const parent = field.closest<HTMLElement>('.field');
+
+            if (!parent) {
+                return true;
+            }
+
+            /*
+             * I campi facoltativi vuoti
+             * sono validi.
+             */
+
+            if (!field.required && field.value.trim() === '') {
+                parent.classList.remove('invalid', 'valid');
+
+                field.removeAttribute('aria-invalid');
+
+                field.removeAttribute('aria-describedby');
+
+                return true;
+            }
+
+            const errorMessage = getErrorMessage(field);
+
+            const errorElement =
+                parent.querySelector<HTMLElement>('.field-error');
+
+            if (errorMessage) {
+                parent.classList.add('invalid');
+                parent.classList.remove('valid');
+
+                field.setAttribute('aria-invalid', 'true');
+
+                if (errorElement) {
+                    errorElement.textContent = errorMessage;
+
+                    field.setAttribute('aria-describedby', errorElement.id);
+                }
+
+                return false;
+            }
+
+            parent.classList.remove('invalid');
+            parent.classList.add('valid');
+
+            field.removeAttribute('aria-invalid');
+
+            field.removeAttribute('aria-describedby');
+
+            if (errorElement) {
+                errorElement.textContent = '';
+            }
+
+            return true;
+        };
+
+        /*
+         * Validazione quando l'utente
+         * lascia un campo.
+         */
+
+        fields.forEach((field) => {
+            field.addEventListener('blur', () => {
+                validateField(field);
+            });
+
+            /*
+             * Se il campo è già in errore,
+             * la validazione viene aggiornata
+             * mentre l'utente lo corregge.
+             */
+
+            field.addEventListener('input', () => {
+                const parent = field.closest<HTMLElement>('.field');
+
+                if (parent?.classList.contains('invalid')) {
+                    validateField(field);
+                }
+
+                /*
+                 * Dopo una modifica nascondiamo
+                 * l'eventuale conferma precedente.
+                 */
+
+                if (successMessage) {
+                    successMessage.hidden = true;
+                }
+            });
+        });
+
+        /*
+         * Controllo completo al submit.
+         *
+         * Per ora il modulo non viene
+         * realmente inviato.
+         */
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            let formIsValid = true;
+
+            fields.forEach((field) => {
+                if (!validateField(field)) {
+                    formIsValid = false;
+                }
+            });
+
+            /*
+             * Almeno un campo contiene
+             * un errore.
+             */
+
+            if (!formIsValid) {
+                if (successMessage) {
+                    successMessage.hidden = true;
+                }
+
+                if (errorSummary) {
+                    errorSummary.hidden = false;
+
+                    errorSummary.focus();
+                }
+
+                return;
+            }
+
+            /*
+             * Tutti i campi sono validi.
+             */
+
+            if (errorSummary) {
+                errorSummary.hidden = true;
+            }
+
+            if (successMessage) {
+                successMessage.hidden = false;
+
+                successMessage.scrollIntoView({
+                    behavior: window.matchMedia(
+                        '(prefers-reduced-motion: reduce)',
+                    ).matches
+                        ? 'auto'
+                        : 'smooth',
+
+                    block: 'nearest',
+                });
+            }
+
+            /*
+             * Nessun invio viene eseguito
+             * in questa fase.
+             */
+
+            console.log('Modulo valido. Invio disabilitato.');
+        });
+    }
+</script>

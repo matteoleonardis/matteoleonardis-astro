@@ -1,58 +1,774 @@
-<footer>
-    <div class="container footer-inner">
-        <div>
-            <strong>Matteo Leonardis</strong>
-            <span>Tecnologia · Competenze · Creatività</span>
+<div class="footer-stage">
+    <footer class="site-footer">
+        <div class="container footer-main">
+            <div class="footer-identity">
+                <strong>Matteo Leonardis</strong>
+
+                <span>Tecnologia · Competenze · Creatività</span>
+            </div>
+
+            <div class="footer-contact">
+                <p class="footer-label">Riferimenti</p>
+
+                <address>
+                    <strong>Matteo Leonardis</strong>
+
+                    <span>Via Carlo Pisacane, 55</span>
+                    <span>20129 Milano</span>
+
+                    <a
+                        class="footer-email"
+                        href="mailto:info@matteoleonardis.it"
+                    >
+                        info@matteoleonardis.it
+                    </a>
+
+                    <div class="footer-fiscal">
+                        <div class="fiscal-row">
+                            <span class="fiscal-label">Codice fiscale</span>
+
+                            <span class="fiscal-value">LNRMTT78B21G141D</span>
+                        </div>
+
+                        <div class="fiscal-row">
+                            <span class="fiscal-label">Partita IVA</span>
+
+                            <span class="fiscal-value">04894410960</span>
+                        </div>
+
+                        <div class="fiscal-row">
+                            <span class="fiscal-label">Codice SDI</span>
+
+                            <span class="fiscal-value">KRRH6B9</span>
+                        </div>
+
+                        <div class="fiscal-row">
+                            <span class="fiscal-label">PEC</span>
+
+                            <a
+                                class="fiscal-value fiscal-link"
+                                href="mailto:certificata@pec.matteoleonardis.it"
+                            >
+                                certificata@pec.matteoleonardis.it
+                            </a>
+                        </div>
+                    </div>
+                </address>
+            </div>
         </div>
 
-        <div class="footer-info">
-            <span>Milano</span>
-            <span>© {new Date().getFullYear()}</span>
+        <div class="container footer-meta">
+            <span>© {new Date().getFullYear()} Matteo Leonardis</span>
+
+            <nav aria-label="Informazioni legali">
+                <a href="/privacy/">Privacy</a>
+            </nav>
         </div>
-    </div>
-</footer>
+
+        <div class="footer-signature" aria-hidden="true">
+            <span>Matteo</span>
+            <span>Leonardis</span>
+        </div>
+    </footer>
+</div>
 
 <style>
-    footer {
-        padding: 45px 0;
+    /*
+     * SCENA DEL FOOTER
+     *
+     * L'altezza viene calcolata da JavaScript:
+     *
+     * altezza naturale del footer
+     * +
+     * tratto di scorrimento durante il quale
+     * il footer rimane fermo.
+     */
+
+    .footer-stage {
+        --footer-height: 0px;
+        --reveal-distance: 52svh;
+
+        position: relative;
+
+        height: calc(var(--footer-height) + var(--reveal-distance));
+
+        background: var(--color-primary);
+    }
+
+    /*
+     * FOOTER
+     *
+     * Mantiene la propria altezza naturale.
+     * Quando il bordo inferiore raggiunge quello
+     * della finestra, rimane temporaneamente fermo.
+     */
+
+    .site-footer {
+        position: sticky;
+
+        top: calc(100svh - var(--footer-height));
+
+        overflow: hidden;
+
+        padding-top: clamp(48px, 6vh, 80px);
 
         color: #ffffff;
         background: var(--color-primary);
     }
 
-    .footer-inner {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
+    /*
+     * PARTE PRINCIPALE
+     */
+
+    .footer-main {
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(320px, 0.7fr);
+
+        gap: 80px;
+
+        padding-bottom: clamp(36px, 5vh, 62px);
     }
 
-    footer strong,
-    footer span {
+    /*
+     * IDENTITÀ
+     */
+
+    .footer-identity strong {
+        display: block;
+
+        margin-bottom: 8px;
+
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .footer-identity span {
+        display: block;
+
+        color: rgba(255, 255, 255, 0.64);
+
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    /*
+     * RIFERIMENTI
+     */
+
+    .footer-contact {
+        justify-self: end;
+
+        width: min(100%, 390px);
+    }
+
+    .footer-label {
+        margin: 0 0 20px;
+
+        color: var(--gradient-2);
+
+        font-size: 0.75rem;
+        font-weight: 700;
+
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+    }
+
+    address {
+        margin: 0;
+
+        font-style: normal;
+    }
+
+    address > strong,
+    address > span,
+    address > a {
         display: block;
     }
 
-    footer strong {
-        margin-bottom: 5px;
+    address > strong {
+        margin-bottom: 10px;
+
+        color: #ffffff;
+
+        font-size: 1rem;
+        font-weight: 600;
     }
 
-    footer span {
-        color: rgba(255, 255, 255, 0.72);
-        font-size: 0.85rem;
+    address > span,
+    address > a {
+        color: rgba(255, 255, 255, 0.68);
+
+        font-size: 0.9rem;
+        line-height: 1.55;
+
+        text-decoration: none;
     }
 
-    .footer-info {
+    .footer-email {
+        width: fit-content;
+
+        margin-top: 14px;
+
+        transition: color 0.25s ease;
+    }
+
+    .footer-email:hover {
+        color: var(--gradient-2);
+    }
+
+    .footer-email:focus-visible {
+        color: #ffffff;
+
+        outline: 2px solid var(--gradient-2);
+        outline-offset: 3px;
+
+        border-radius: 2px;
+    }
+
+    /*
+     * DATI FISCALI
+     */
+
+    .footer-fiscal {
+        margin-top: 20px;
+        padding-top: 18px;
+
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .fiscal-row {
+        display: grid;
+
+        grid-template-columns:
+            minmax(105px, auto)
+            minmax(0, 1fr);
+
+        align-items: baseline;
+
+        gap: 8px 16px;
+
+        margin-top: 7px;
+    }
+
+    .fiscal-row:first-child {
+        margin-top: 0;
+    }
+
+    .fiscal-label {
+        color: rgba(255, 255, 255, 0.88);
+
+        font-size: 0.78rem;
+        font-weight: 600;
+        line-height: 1.45;
+    }
+
+    .fiscal-value {
+        min-width: 0;
+
+        color: rgba(255, 255, 255, 0.58);
+
+        font-size: 0.82rem;
+        line-height: 1.45;
+
+        overflow-wrap: anywhere;
+    }
+
+    .fiscal-link {
+        width: fit-content;
+
+        text-decoration: none;
+
+        transition: color 0.25s ease;
+    }
+
+    .fiscal-link:hover {
+        color: var(--gradient-2);
+    }
+
+    .fiscal-link:focus-visible {
+        color: #ffffff;
+
+        outline: 2px solid var(--gradient-2);
+        outline-offset: 3px;
+
+        border-radius: 2px;
+    }
+
+    /*
+     * COPYRIGHT E INFORMAZIONI LEGALI
+     */
+
+    .footer-meta {
+        display: flex;
+
+        align-items: center;
+        justify-content: space-between;
+
+        padding-top: 20px;
+        padding-bottom: 20px;
+
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+
+        font-size: 0.78rem;
+    }
+
+    .footer-meta span,
+    .footer-meta a {
+        color: rgba(255, 255, 255, 0.52);
+    }
+
+    .footer-meta nav {
+        display: flex;
+
+        gap: 20px;
+    }
+
+    .footer-meta a {
+        text-decoration: none;
+
+        transition: color 0.25s ease;
+    }
+
+    .footer-meta a:hover {
+        color: #ffffff;
+    }
+
+    .footer-meta a:focus-visible {
+        color: #ffffff;
+
+        outline: 2px solid var(--gradient-2);
+        outline-offset: 3px;
+
+        border-radius: 2px;
+    }
+
+    /*
+     * FIRMA GIGANTE
+     *
+     * La firma resta allineata al bordo inferiore.
+     * Durante la fase finale passa da molto sfocata
+     * e trasparente a più definita, senza diventare
+     * completamente nitida.
+     */
+
+    .footer-signature {
+        --signature-opacity: 0.025;
+        --signature-blur: 26px;
+        --signature-y: 34px;
+        --signature-scale: 0.985;
+        --signature-gradient-position: 20%;
+
+        box-sizing: border-box;
+
+        width: 100%;
+
+        margin-top: clamp(10px, 1.5vh, 20px);
+
+        margin-bottom: -0.055em;
+
+        /*
+         * Lo spazio superiore protegge la parte alta
+         * della O di MATTEO e degli altri glifi.
+         */
+
+        padding: 0.1em 2.5vw 0;
+
+        font-family: 'Inter', sans-serif;
+
+        font-size: clamp(5.25rem, 13.8vw, 15rem);
+
+        font-weight: 900;
+
+        letter-spacing: -0.075em;
+        line-height: 0.77;
+
+        text-transform: uppercase;
+
+        user-select: none;
+
+        background: linear-gradient(
+            110deg,
+            #ffffff 5%,
+            var(--gradient-2) 58%,
+            var(--gradient-3) 100%
+        );
+
+        background-size: 140% 140%;
+
+        background-position: var(--signature-gradient-position) 50%;
+
+        background-clip: text;
+        -webkit-background-clip: text;
+
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+
+        /*
+     * Fade verticale:
+     * più trasparente in alto,
+     * progressivamente più presente in basso.
+     */
+
+        mask-image: linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.35) 0%,
+            rgba(0, 0, 0, 0.55) 35%,
+            rgba(0, 0, 0, 0.82) 68%,
+            rgba(0, 0, 0, 1) 100%
+        );
+
+        -webkit-mask-image: linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.35) 0%,
+            rgba(0, 0, 0, 0.55) 35%,
+            rgba(0, 0, 0, 0.82) 68%,
+            rgba(0, 0, 0, 1) 100%
+        );
+
+        opacity: var(--signature-opacity);
+
+        filter: blur(var(--signature-blur));
+
+        transform: translateY(var(--signature-y)) scale(var(--signature-scale));
+
+        transform-origin: center bottom;
+
+        will-change: opacity, filter, transform, background-position;
+    }
+
+    .footer-signature span {
+        display: block;
+
+        padding-top: 0.025em;
+
+        white-space: nowrap;
+    }
+
+    .footer-signature span:last-child {
         text-align: right;
     }
 
-    @media (max-width: 600px) {
-        .footer-inner {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 25px;
+    /*
+     * SCHERMI CON ALTEZZA RIDOTTA
+     */
+
+    @media (max-height: 760px) and (min-width: 701px) {
+        .footer-stage {
+            --reveal-distance: 45svh;
         }
 
-        .footer-info {
+        .site-footer {
+            padding-top: 34px;
+        }
+
+        .footer-main {
+            padding-bottom: 26px;
+        }
+
+        .footer-fiscal {
+            margin-top: 14px;
+            padding-top: 14px;
+        }
+
+        .fiscal-row {
+            margin-top: 4px;
+        }
+
+        .footer-meta {
+            padding-top: 14px;
+            padding-bottom: 14px;
+        }
+
+        .footer-signature {
+            margin-top: 4px;
+
+            font-size: clamp(4.5rem, 10.8vw, 10.5rem);
+
+            line-height: 0.79;
+        }
+    }
+
+    /*
+     * DISPOSITIVI MOBILI
+     */
+
+    @media (max-width: 700px) {
+        .footer-stage {
+            --reveal-distance: 30svh;
+        }
+
+        .site-footer {
+            padding-top: 50px;
+        }
+
+        .footer-main {
+            grid-template-columns: 1fr;
+
+            gap: 32px;
+
+            padding-bottom: 35px;
+        }
+
+        .footer-contact {
+            justify-self: start;
+
+            width: 100%;
+        }
+
+        .fiscal-row {
+            grid-template-columns: 1fr;
+
+            gap: 2px;
+
+            margin-top: 12px;
+        }
+
+        .footer-meta {
+            align-items: flex-start;
+            flex-direction: column;
+
+            gap: 15px;
+
+            padding-top: 18px;
+            padding-bottom: 18px;
+        }
+
+        .footer-signature {
+            margin-top: 10px;
+            margin-bottom: -0.035em;
+
+            padding: 0.1em 20px 0;
+
+            font-size: clamp(3.4rem, 16.5vw, 7rem);
+
+            letter-spacing: -0.07em;
+            line-height: 0.8;
+        }
+
+        .footer-signature span:last-child {
             text-align: left;
         }
     }
+
+    /*
+     * RIDUZIONE DELLE ANIMAZIONI
+     */
+
+    @media (prefers-reduced-motion: reduce) {
+        .footer-stage {
+            height: auto;
+        }
+
+        .site-footer {
+            position: relative;
+            top: auto;
+        }
+
+        .footer-signature {
+            --signature-opacity: 0.32;
+            --signature-blur: 2.5px;
+            --signature-y: 0px;
+            --signature-scale: 1;
+            --signature-gradient-position: 55%;
+        }
+    }
 </style>
+
+<script>
+    const footerStage = document.querySelector<HTMLElement>('.footer-stage');
+
+    const siteFooter = document.querySelector<HTMLElement>('.site-footer');
+
+    const footerSignature =
+        document.querySelector<HTMLElement>('.footer-signature');
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    if (footerStage && siteFooter && footerSignature) {
+        let animationFrameRequested = false;
+
+        /*
+         * Mantiene il valore tra 0 e 1.
+         */
+
+        const clamp = (value: number): number => {
+            return Math.max(0, Math.min(1, value));
+        };
+
+        /*
+         * Curva morbida con partenza
+         * e arrivo progressivi.
+         */
+
+        const smoothStep = (value: number): number => {
+            return value * value * (3 - 2 * value);
+        };
+
+        /*
+         * Misura l'altezza naturale del footer.
+         *
+         * Il valore viene usato sia per l'altezza
+         * della scena sia per la posizione sticky.
+         */
+
+        const updateFooterHeight = () => {
+            const footerHeight = siteFooter.offsetHeight;
+
+            footerStage.style.setProperty(
+                '--footer-height',
+                `${footerHeight}px`,
+            );
+        };
+
+        const updateSignature = () => {
+            const stageRect = footerStage.getBoundingClientRect();
+
+            const viewportHeight = window.innerHeight;
+
+            const stageHeight = footerStage.offsetHeight;
+
+            const footerHeight = siteFooter.offsetHeight;
+
+            /*
+             * Distanza percorribile nella fase
+             * in cui il footer rimane fermo.
+             */
+
+            const pinnedDistance = Math.max(stageHeight - footerHeight, 1);
+
+            /*
+             * Il footer diventa fermo quando
+             * il bordo inferiore raggiunge
+             * quello della finestra.
+             */
+
+            const stickyStart = viewportHeight - footerHeight;
+
+            const travelled = clamp(
+                (stickyStart - stageRect.top) / pinnedDistance,
+            );
+
+            /*
+             * Breve pausa iniziale:
+             * durante il primo 8% la firma
+             * resta quasi invisibile.
+             */
+
+            const revealStart = 0.08;
+
+            const revealProgress = clamp(
+                (travelled - revealStart) / (1 - revealStart),
+            );
+
+            const progress = smoothStep(revealProgress);
+
+            /*
+             * Opacità:
+             * quasi zero -> massimo 0.5.
+             */
+
+            const opacity = 0.025 + progress * 0.475;
+
+            /*
+             * Sfocatura:
+             * 26px -> 2.5px.
+             *
+             * La firma non diventa mai
+             * completamente nitida.
+             */
+
+            const initialBlur = 26;
+
+            const finalBlur = 2.5;
+
+            const blur = initialBlur - progress * (initialBlur - finalBlur);
+
+            /*
+             * Movimento verticale:
+             * 34px -> 0px.
+             */
+
+            const translateY = 34 * (1 - progress);
+
+            /*
+             * Scala:
+             * 0.985 -> 1.
+             */
+
+            const scale = 0.985 + progress * 0.015;
+
+            /*
+             * Movimento del gradiente:
+             * 20% -> 68%.
+             */
+
+            const gradientPosition = 20 + progress * 48;
+
+            footerSignature.style.setProperty(
+                '--signature-opacity',
+                opacity.toFixed(3),
+            );
+
+            footerSignature.style.setProperty(
+                '--signature-blur',
+                `${blur.toFixed(2)}px`,
+            );
+
+            footerSignature.style.setProperty(
+                '--signature-y',
+                `${translateY.toFixed(2)}px`,
+            );
+
+            footerSignature.style.setProperty(
+                '--signature-scale',
+                scale.toFixed(4),
+            );
+
+            footerSignature.style.setProperty(
+                '--signature-gradient-position',
+                `${gradientPosition.toFixed(2)}%`,
+            );
+
+            animationFrameRequested = false;
+        };
+
+        const updateFooter = () => {
+            updateFooterHeight();
+
+            if (!reduceMotion.matches) {
+                updateSignature();
+            }
+        };
+
+        const requestFooterUpdate = () => {
+            if (animationFrameRequested) {
+                return;
+            }
+
+            window.requestAnimationFrame(updateFooter);
+
+            animationFrameRequested = true;
+        };
+
+        /*
+         * Rileva anche le variazioni di altezza
+         * causate dai dati aggiunti e dal passaggio
+         * fra disposizione desktop e mobile.
+         */
+
+        const resizeObserver = new ResizeObserver(requestFooterUpdate);
+
+        resizeObserver.observe(siteFooter);
+
+        window.addEventListener('scroll', requestFooterUpdate, {
+            passive: true,
+        });
+
+        window.addEventListener('resize', requestFooterUpdate);
+
+        updateFooter();
+    }
+</script>

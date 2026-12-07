@@ -141,36 +141,67 @@ const {
             color 0.2s,
             border-color 0.2s;
     }
-
     .button.primary {
+        position: relative;
+        overflow: hidden;
+
         color: #ffffff;
-        background: var(--color-primary);
-        border: 1px solid var(--color-primary);
 
-        background-size: 200% 100%;
-
-        transition:
-            background-position 0.4s ease,
-            border-color 0.4s ease,
-            transform 0.2s ease;
-    }
-
-    .button.primary:hover {
         background: linear-gradient(
             110deg,
-            var(--gradient-1),
-            var(--gradient-2),
-            var(--gradient-3)
+            var(--gradient-1) 0%,
+            var(--gradient-1) 50%,
+            var(--gradient-2) 100%
         );
 
         background-size: 200% 100%;
-        background-position: 100% 0;
+        background-position: 20% 50%;
 
-        border-color: transparent;
+        border: 1px solid var(--gradient-1);
 
-        transform: translateY(-2px);
+        transition:
+            background-position 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.5s ease,
+            box-shadow 0.35s ease,
+            transform 0.35s ease;
     }
 
+    .button.primary:hover {
+        background-position: 80% 50%;
+
+        background-color: var(--gradient-2);
+        border-color: var(--gradient-2);
+
+        transform: translateY(-1px);
+
+        box-shadow: 0 8px 20px rgba(0, 140, 255, 0.15);
+    }
+    .button.primary {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .button.primary::after {
+        content: '';
+
+        position: absolute;
+        left: 28%;
+        right: 28%;
+        bottom: 0;
+
+        height: 1px;
+
+        background: var(--gradient-3);
+
+        transform: scaleX(0);
+        transform-origin: center;
+
+        transition: transform 0.35s ease;
+    }
+
+    .button.primary:hover::after {
+        transform: scaleX(1);
+    }
     .button.secondary {
         color: var(--color-primary);
         background: #ffffff;
