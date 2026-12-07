@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-
+import { sendContactEmail } from '../../lib/microsoftGraph';
 export const prerender = false;
 
 /*
@@ -484,19 +484,38 @@ export const POST: APIRoute = async (context) => {
          * alcuna e-mail.
          */
 
-        console.log('Richiesta di contatto valida:', {
+        /*
+         * Tutte le verifiche sono state superate:
+         *
+         * - formato JSON
+         * - honeypot
+         * - rate limiting
+         * - ALTCHA
+         * - validazione server
+         *
+         * Procediamo con l'invio reale.
+         */
+
+        await sendContactEmail({
             name,
             company,
             email,
             phone,
-
-            messageLength: message.length,
+            message,
         });
+
+        /*
+         * Microsoft Graph ha accettato
+         * il messaggio per l'invio.
+         */
+
+        console.log('Richiesta di contatto accettata da Microsoft Graph.');
 
         return jsonResponse({
             success: true,
 
-            message: 'Il messaggio è stato ricevuto correttamente.',
+            message:
+                'La tua richiesta è stata inviata correttamente. Ti risponderemo appena possibile.',
         });
     } catch (error) {
         /*
@@ -517,7 +536,7 @@ export const POST: APIRoute = async (context) => {
                 success: false,
 
                 message:
-                    'Si è verificato un errore durante l’elaborazione della richiesta.',
+                    'Non è stato possibile inviare la richiesta. Riprova più tardi oppure scrivi a info@matteoleonardis.it.',
             },
             500,
         );
