@@ -33,12 +33,19 @@ export const GET: APIRoute = async ({ request }) => {
             database: 'connected',
         });
     } catch (error) {
+        const dbError = error as {
+            code?: string;
+            errno?: number;
+        };
+
         console.error('Errore connessione MySQL:', error);
 
         return Response.json(
             {
                 success: false,
                 database: 'unavailable',
+                errorCode: dbError.code ?? 'UNKNOWN',
+                errorNumber: dbError.errno ?? null,
             },
             { status: 503 },
         );
