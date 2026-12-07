@@ -1,9 +1,16 @@
 import type { APIRoute } from 'astro';
+
 import { sendContactEmail } from '../../lib/microsoftGraph';
+
+import {
+    checkPersistentRateLimit,
+    consumeAltchaChallenge,
+} from '../../lib/contactSecurity';
+
 export const prerender = false;
 
 /*
- * Struttura dei dati ricevuti dal browser.
+ * DATI RICEVUTI DAL MODULO
  */
 
 interface ContactData {
@@ -21,40 +28,14 @@ interface ContactData {
 }
 
 /*
- * Struttura utilizzata dal limite
- * di frequenza in memoria.
+ * RISPOSTE JSON
  */
 
-interface RateLimitEntry {
-    count: number;
-    resetAt: number;
-}
-
-/*
- * Limite iniziale:
- *
- * 5 richieste ogni 10 minuti
- * per indirizzo di origine.
- */
-
-const RATE_LIMIT_MAX = 5;
-
-const RATE_LIMIT_WINDOW = 10 * 60 * 1000;
-
-/*
- * Archivio temporaneo in memoria.
- *
- * Viene azzerato se il processo Node
- * viene riavviato.
- */
-
-const rateLimits = new Map<string, RateLimitEntry>();
-
-/*
- * Genera sempre risposte JSON.
- */
-
-const jsonResponse = (data: object, status = 200) => {
+const jsonResponse = (
+    data: object,
+    status = 200,
+    additionalHeaders: Record<string, string> = {},
+): Response => {
     return new Response(JSON.stringify(data), {
         status,
 
@@ -62,13 +43,14 @@ const jsonResponse = (data: object, status = 200) => {
             'Content-Type': 'application/json; charset=utf-8',
 
             'Cache-Control': 'no-store',
+
+            ...additionalHeaders,
         },
     });
 };
 
 /*
- * Converte un valore sconosciuto
- * in una stringa ripulita.
+ * CONVERSIONE STRINGHE
  */
 
 const getString = (value: unknown): string => {
@@ -76,80 +58,53 @@ const getString = (value: unknown): string => {
 };
 
 /*
- * Elimina dal contatore le voci
- * ormai scadute.
+ * IDENTIFICAZIONE DELL'ORIGINE
+ *
+ * SiteGround utilizza un proxy davanti
+ * all'applicazione Node.js.
+ *
+ * Utilizziamo gli header inoltrati
+ * come identificativo best-effort.
+ *
+ * Questi header devono essere considerati
+ * affidabili soltanto se SiteGround
+ * li imposta o normalizza.
+ *
+ * Il limite globale rimane indipendente
+ * dall'identificativo della singola origine.
  */
 
-const cleanExpiredRateLimits = (now: number) => {
-    for (const [key, entry] of rateLimits.entries()) {
-        if (entry.resetAt <= now) {
-            rateLimits.delete(key);
-        }
-    }
+const getRequestOrigin = (request: Request): string => {
+    const forwardedFor = request.headers.get('x-forwarded-for');
+
+    const realIp = request.headers.get('x-real-ip');
+
+    const forwardedAddress = forwardedFor?.split(',')[0]?.trim();
+
+    return forwardedAddress || realIp?.trim() || 'unknown';
 };
 
 /*
- * Controllo del limite di frequenza.
+ * RISPOSTA PER LIMITE DI FREQUENZA
  */
 
-const checkRateLimit = (
-    key: string,
-): {
-    allowed: boolean;
-    retryAfter: number;
-} => {
-    const now = Date.now();
+const rateLimitResponse = (retryAfter: number): Response => {
+    return jsonResponse(
+        {
+            success: false,
 
-    cleanExpiredRateLimits(now);
-
-    const current = rateLimits.get(key);
-
-    /*
-     * Prima richiesta oppure
-     * intervallo precedente scaduto.
-     */
-
-    if (!current || current.resetAt <= now) {
-        rateLimits.set(key, {
-            count: 1,
-
-            resetAt: now + RATE_LIMIT_WINDOW,
-        });
-
-        return {
-            allowed: true,
-            retryAfter: 0,
-        };
-    }
-
-    /*
-     * Limite raggiunto.
-     */
-
-    if (current.count >= RATE_LIMIT_MAX) {
-        return {
-            allowed: false,
-
-            retryAfter: Math.ceil((current.resetAt - now) / 1000),
-        };
-    }
-
-    /*
-     * Nuova richiesta ammessa.
-     */
-
-    current.count += 1;
-
-    rateLimits.set(key, current);
-
-    return {
-        allowed: true,
-        retryAfter: 0,
-    };
+            message:
+                'Hai effettuato troppi tentativi. Riprova tra qualche minuto.',
+        },
+        429,
+        {
+            'Retry-After': String(Math.max(1, Math.ceil(retryAfter))),
+        },
+    );
 };
 
 /*
- * Endpoint POST /api/contact
+ * ENDPOINT POST /api/contact
  */
 
 export const POST: APIRoute = async (context) => {
@@ -157,7 +112,7 @@ export const POST: APIRoute = async (context) => {
         const { request } = context;
 
         /*
-         * Accettiamo esclusivamente JSON.
+         * 1. CONTROLLO DEL FORMATO
          */
 
         const contentType = request.headers.get('content-type') ?? '';
@@ -174,13 +129,30 @@ export const POST: APIRoute = async (context) => {
         }
 
         /*
-         * Lettura del corpo JSON.
+         * 2. LETTURA DEL JSON
          */
 
         let data: ContactData;
 
         try {
-            data = await request.json();
+            const parsed: unknown = await request.json();
+
+            if (
+                typeof parsed !== 'object' ||
+                parsed === null ||
+                Array.isArray(parsed)
+            ) {
+                return jsonResponse(
+                    {
+                        success: false,
+
+                        message: 'Richiesta non valida.',
+                    },
+                    400,
+                );
+            }
+
+            data = parsed as ContactData;
         } catch {
             return jsonResponse(
                 {
@@ -193,15 +165,14 @@ export const POST: APIRoute = async (context) => {
         }
 
         /*
-         * HONEYPOT
+         * 3. HONEYPOT
          *
-         * Il campo website è invisibile
-         * a un visitatore normale.
+         * Il campo website non deve essere
+         * compilato da un visitatore reale.
          *
-         * Se viene compilato, fingiamo
-         * che la richiesta sia stata
-         * accettata senza elaborarla
-         * ulteriormente.
+         * Se contiene un valore, restituiamo
+         * una risposta apparentemente positiva
+         * senza inviare alcuna e-mail.
          */
 
         const website = getString(data.website);
@@ -210,74 +181,133 @@ export const POST: APIRoute = async (context) => {
             return jsonResponse({
                 success: true,
 
-                message: 'Il messaggio è stato ricevuto correttamente.',
+                message:
+                    'La tua richiesta è stata inviata correttamente. Ti risponderemo appena possibile.',
             });
         }
 
         /*
-         * RATE LIMITING
-         *
-         * SiteGround utilizza un proxy
-         * davanti all'applicazione Node.
-         *
-         * Evitiamo quindi context.clientAddress
-         * e utilizziamo gli header inoltrati
-         * esclusivamente come chiave best-effort
-         * per il limite di frequenza.
-         *
-         * Non utilizziamo questo valore come
-         * elemento di autenticazione o sicurezza
-         * critica.
+         * 4. LETTURA DEI DATI
          */
 
-        const forwardedFor = request.headers.get('x-forwarded-for');
+        const name = getString(data.name);
 
-        const realIp = request.headers.get('x-real-ip');
+        const company = getString(data.company);
+
+        const email = getString(data.email);
+
+        const phone = getString(data.phone);
+
+        const message = getString(data.message);
 
         /*
-         * X-Forwarded-For può contenere
-         * più indirizzi separati da virgola.
+         * 5. VALIDAZIONE SERVER
+         *
+         * Non ci fidiamo della sola
+         * validazione nel browser.
          */
 
-        const forwardedAddress = forwardedFor?.split(',')[0]?.trim();
-
-        const rateLimitKey = forwardedAddress || realIp || 'unknown';
-
-        const rateLimit = checkRateLimit(rateLimitKey);
-
-        if (!rateLimit.allowed) {
-            return new Response(
-                JSON.stringify({
-                    success: false,
-
-                    message:
-                        'Hai effettuato troppi tentativi. Riprova tra qualche minuto.',
-                }),
+        if (!name) {
+            return jsonResponse(
                 {
-                    status: 429,
+                    success: false,
+                    field: 'name',
 
-                    headers: {
-                        'Content-Type': 'application/json; charset=utf-8',
-
-                        'Cache-Control': 'no-store',
-
-                        'Retry-After': String(rateLimit.retryAfter),
-                    },
+                    message: 'Inserisci il tuo nome.',
                 },
+                400,
+            );
+        }
+
+        if (!email) {
+            return jsonResponse(
+                {
+                    success: false,
+                    field: 'email',
+
+                    message: 'Inserisci il tuo indirizzo e-mail.',
+                },
+                400,
             );
         }
 
         /*
-         * ALTCHA
+         * Controllo sintattico dell'e-mail.
+         */
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+            return jsonResponse(
+                {
+                    success: false,
+                    field: 'email',
+
+                    message: 'Inserisci un indirizzo e-mail valido.',
+                },
+                400,
+            );
+        }
+
+        if (message.length < 10) {
+            return jsonResponse(
+                {
+                    success: false,
+                    field: 'message',
+
+                    message: 'Il messaggio deve contenere almeno 10 caratteri.',
+                },
+                400,
+            );
+        }
+
+        /*
+         * Limiti massimi dei campi.
+         */
+
+        if (
+            name.length > 150 ||
+            company.length > 200 ||
+            email.length > 254 ||
+            phone.length > 50 ||
+            message.length > 5000
+        ) {
+            return jsonResponse(
+                {
+                    success: false,
+
+                    message:
+                        'Uno o più campi superano la lunghezza consentita.',
+                },
+                400,
+            );
+        }
+
+        /*
+         * 6. LIMITE DI FREQUENZA PERSISTENTE
          *
-         * La chiave è letta dalle
-         * variabili d'ambiente:
+         * Il controllo utilizza MySQL.
          *
-         * locale:
-         * .env
+         * Limite per origine:
+         * 5 richieste ogni 10 minuti.
          *
-         * produzione:
-         * SiteGround
+         * Limite globale:
+         * 30 richieste ogni 10 minuti.
+         *
+         * I contatori sopravvivono
+         * ai riavvii di Node.js.
+         */
+
+        const requestOrigin = getRequestOrigin(request);
+
+        const rateLimit = await checkPersistentRateLimit(requestOrigin);
+
+        if (!rateLimit.allowed) {
+            return rateLimitResponse(rateLimit.retryAfter);
+        }
+
+        /*
+         * 7. VERIFICA PRESENZA ALTCHA
          */
 
         const hmacKey = import.meta.env.ALTCHA_HMAC_KEY;
@@ -310,21 +340,14 @@ export const POST: APIRoute = async (context) => {
         }
 
         /*
-         * Verifica della proof-of-work.
+         * 8. VERIFICA CRITTOGRAFICA ALTCHA
          *
-         * Il terzo argomento true
-         * abilita anche il controllo
-         * della scadenza della challenge.
-         */
-
-        /*
-         * Verifica ALTCHA.
+         * Manteniamo l'importazione dinamica
+         * perché questa modalità è già stata
+         * verificata su SiteGround.
          *
-         * L'import viene eseguito dinamicamente
-         * perché SiteGround non riesce a caricare
-         * correttamente altcha-lib/v1 tramite
-         * import statico all'inizializzazione
-         * della route.
+         * Il terzo parametro true abilita
+         * il controllo della scadenza.
          */
 
         let altchaValid = false;
@@ -360,140 +383,50 @@ export const POST: APIRoute = async (context) => {
         }
 
         /*
-         * DATI DEL MODULO
-         */
-
-        const name = getString(data.name);
-
-        const company = getString(data.company);
-
-        const email = getString(data.email);
-
-        const phone = getString(data.phone);
-
-        const message = getString(data.message);
-
-        /*
-         * VALIDAZIONE SERVER
+         * 9. PROTEZIONE CONTRO IL RIUTILIZZO
          *
-         * Non facciamo affidamento
-         * sulla sola validazione
-         * JavaScript del browser.
-         */
-
-        if (!name) {
-            return jsonResponse(
-                {
-                    success: false,
-
-                    field: 'name',
-
-                    message: 'Inserisci il tuo nome.',
-                },
-                400,
-            );
-        }
-
-        if (!email) {
-            return jsonResponse(
-                {
-                    success: false,
-
-                    field: 'email',
-
-                    message: 'Inserisci il tuo indirizzo e-mail.',
-                },
-                400,
-            );
-        }
-
-        /*
-         * Controllo sintattico semplice
-         * dell'indirizzo e-mail.
+         * La prova è stata verificata
+         * crittograficamente.
          *
-         * Non tenta di stabilire se
-         * la casella esista realmente.
-         */
-
-        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        if (!emailPattern.test(email)) {
-            return jsonResponse(
-                {
-                    success: false,
-
-                    field: 'email',
-
-                    message: 'Inserisci un indirizzo e-mail valido.',
-                },
-                400,
-            );
-        }
-
-        if (message.length < 10) {
-            return jsonResponse(
-                {
-                    success: false,
-
-                    field: 'message',
-
-                    message: 'Il messaggio deve contenere almeno 10 caratteri.',
-                },
-                400,
-            );
-        }
-
-        /*
-         * Limiti massimi.
+         * Ora registriamo la challenge
+         * nel database MySQL.
          *
-         * Sono replicati lato server
-         * perché gli attributi maxlength
-         * del browser possono essere
-         * aggirati.
+         * La chiave primaria impedisce
+         * che due richieste utilizzino
+         * contemporaneamente la stessa prova.
          */
 
-        if (
-            name.length > 150 ||
-            company.length > 200 ||
-            email.length > 254 ||
-            phone.length > 50 ||
-            message.length > 5000
-        ) {
+        const challengeConsumed = await consumeAltchaChallenge(altchaPayload);
+
+        if (!challengeConsumed) {
             return jsonResponse(
                 {
                     success: false,
 
                     message:
-                        'Uno o più campi superano la lunghezza consentita.',
+                        'La verifica antispam è già stata utilizzata. Riprova.',
                 },
                 400,
             );
         }
 
         /*
-         * A questo punto la richiesta
-         * ha superato:
+         * 10. INVIO REALE MICROSOFT GRAPH
          *
-         * 1. formato JSON
-         * 2. honeypot
-         * 3. rate limiting
-         * 4. ALTCHA
-         * 5. validazione server
+         * Arriviamo qui soltanto dopo:
          *
-         * Per ora NON inviamo ancora
-         * alcuna e-mail.
-         */
-
-        /*
-         * Tutte le verifiche sono state superate:
-         *
-         * - formato JSON
+         * - validazione JSON
          * - honeypot
-         * - rate limiting
-         * - ALTCHA
-         * - validazione server
+         * - validazione dei campi
+         * - limite persistente MySQL
+         * - verifica ALTCHA
+         * - controllo challenge monouso
          *
-         * Procediamo con l'invio reale.
+         * Il mittente è:
+         * segreteria@matteoleonardis.it
+         *
+         * Il destinatario è:
+         * info@matteoleonardis.it
          */
 
         await sendContactEmail({
@@ -505,6 +438,8 @@ export const POST: APIRoute = async (context) => {
         });
 
         /*
+         * 11. CONFERMA
+         *
          * Microsoft Graph ha accettato
          * il messaggio per l'invio.
          */
@@ -519,14 +454,13 @@ export const POST: APIRoute = async (context) => {
         });
     } catch (error) {
         /*
-         * Gestione di qualunque eccezione
-         * non prevista.
+         * GESTIONE GENERALE DEGLI ERRORI
          *
-         * È particolarmente utile su
-         * SiteGround perché impedisce,
-         * quando possibile, che il browser
-         * riceva una pagina HTML generica
-         * invece del JSON atteso.
+         * Se MySQL non è disponibile,
+         * l'invio viene interrotto.
+         *
+         * Non aggiriamo mai le protezioni
+         * in caso di errore del database.
          */
 
         console.error('Errore non gestito in /api/contact:', error);

@@ -12,11 +12,13 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/check": "^0.9.12",
     "@astrojs/node": "^11.1.15",
     "altcha": "^3.8.0",
     "altcha-lib": "^2.10.0",
     "astro": "^7.4.14",
-    "mysql2": "^3.26.1"
+    "mysql2": "^3.26.1",
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
     "prettier": "^3.10.2",
