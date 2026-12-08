@@ -136,8 +136,16 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
         const origin = request.headers.get('origin');
 
-        if (!origin || origin !== new URL(request.url).origin) {
-            return jsonResponse({ success: false }, 403);
+        const allowedOrigin = 'https://www.matteoleonardis.it';
+
+        if (origin !== allowedOrigin) {
+            return jsonResponse(
+                {
+                    success: false,
+                    message: 'Origine della richiesta non autorizzata.',
+                },
+                403,
+            );
         }
 
         const contentType = request.headers.get('content-type') ?? '';
