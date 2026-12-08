@@ -1,0 +1,393 @@
+<div class="protected-emails">
+    <div class="protected-email">
+        <span class="contact-label">E-mail</span>
+
+        <div class="contact-value">
+            <button type="button" class="reveal-email" data-kind="email">
+                Mostra indirizzo
+            </button>
+
+            <span class="revealed-email" data-result="email" hidden></span>
+        </div>
+    </div>
+
+    <div class="protected-email">
+        <span class="contact-label">PEC</span>
+
+        <div class="contact-value">
+            <button type="button" class="reveal-email" data-kind="pec">
+                Mostra indirizzo
+            </button>
+
+            <span class="revealed-email" data-result="pec" hidden></span>
+        </div>
+    </div>
+
+    <form id="email-reveal-form" class="reveal-verification" aria-hidden="true">
+        <altcha-widget
+            id="email-reveal-altcha"
+            name="altcha"
+            display="invisible"
+        ></altcha-widget>
+    </form>
+
+    <p id="email-reveal-error" class="reveal-error" role="alert" hidden></p>
+</div>
+
+<style>
+    .protected-emails {
+        display: flex;
+        flex-direction: column;
+
+        gap: 8px;
+
+        margin-top: 18px;
+    }
+
+    .protected-email {
+        display: grid;
+
+        grid-template-columns: 75px minmax(0, 1fr);
+
+        align-items: baseline;
+
+        gap: 16px;
+    }
+
+    .contact-label {
+        color: rgba(255, 255, 255, 0.88);
+
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .contact-value {
+        min-width: 0;
+    }
+
+    .reveal-email {
+        padding: 0;
+
+        border: 0;
+        background: transparent;
+
+        color: rgba(255, 255, 255, 0.68);
+
+        font: inherit;
+        font-size: 0.85rem;
+
+        text-decoration: underline;
+        text-underline-offset: 3px;
+
+        cursor: pointer;
+    }
+
+    .reveal-email:hover {
+        color: var(--gradient-2);
+    }
+
+    .reveal-email:focus-visible {
+        outline: 2px solid var(--gradient-2);
+        outline-offset: 3px;
+    }
+
+    .reveal-email:disabled {
+        opacity: 0.6;
+        cursor: wait;
+    }
+
+    .revealed-email a {
+        color: rgba(255, 255, 255, 0.68);
+
+        font-size: 0.85rem;
+        text-decoration: none;
+
+        overflow-wrap: anywhere;
+    }
+
+    .revealed-email a:hover {
+        color: var(--gradient-2);
+    }
+
+    .reveal-error {
+        margin: 8px 0 0;
+
+        color: #ffb4ab;
+        font-size: 0.85rem;
+    }
+
+    /*
+     * Dispositivi mobili
+     */
+
+    @media (max-width: 700px) {
+        .protected-email {
+            grid-template-columns: 1fr;
+            gap: 3px;
+        }
+    }
+</style>
+
+<script>
+    import 'altcha';
+    import 'altcha/i18n/it';
+
+    type ContactKind = 'email' | 'pec';
+
+    type Widget = HTMLElement & {
+        configure: (options: Record<string, unknown>) => void;
+
+        reset: () => void;
+
+        verify: () => void | Promise<unknown>;
+
+        getState: () => string;
+    };
+
+    const widget = document.querySelector<Widget>('#email-reveal-altcha');
+
+    const form = document.querySelector<HTMLFormElement>('#email-reveal-form');
+
+    const errorElement = document.querySelector<HTMLElement>(
+        '#email-reveal-error',
+    );
+
+    const buttons =
+        document.querySelectorAll<HTMLButtonElement>('.reveal-email');
+
+    let busy = false;
+
+    const showError = (message: string) => {
+        if (!errorElement) return;
+
+        errorElement.textContent = message;
+        errorElement.hidden = false;
+    };
+
+    const clearError = () => {
+        if (!errorElement) return;
+
+        errorElement.textContent = '';
+        errorElement.hidden = true;
+    };
+
+    /*
+     * Generazione della challenge.
+     */
+
+    const initialize = async () => {
+        if (!widget) {
+            throw new Error('Componente ALTCHA non disponibile.');
+        }
+
+        await customElements.whenDefined('altcha-widget');
+
+        const response = await fetch('/api/altcha', {
+            cache: 'no-store',
+            headers: {
+                Accept: 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            throw new Error('Impossibile generare la verifica.');
+        }
+
+        const challenge = await response.json();
+
+        widget.reset();
+
+        widget.configure({
+            challenge,
+            language: 'it',
+            auto: 'off',
+            display: 'invisible',
+        });
+    };
+
+    /*
+     * Verifica invisibile.
+     */
+
+    const verify = async (): Promise<string> => {
+        if (!widget || !form) {
+            throw new Error('Verifica antispam non disponibile.');
+        }
+
+        await initialize();
+
+        return new Promise<string>((resolve, reject) => {
+            let completed = false;
+
+            const finish = (payload?: string, error?: Error) => {
+                if (completed) return;
+
+                completed = true;
+
+                widget.removeEventListener('verified', onVerified);
+
+                widget.removeEventListener('error', onError);
+
+                window.clearTimeout(timeout);
+
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve(payload ?? '');
+                }
+            };
+
+            const onVerified = () => {
+                window.setTimeout(() => {
+                    const payload = new FormData(form).get('altcha');
+
+                    if (typeof payload === 'string' && payload) {
+                        finish(payload);
+                    } else {
+                        finish(undefined, new Error('Prova ALTCHA mancante.'));
+                    }
+                }, 0);
+            };
+
+            const onError = () => {
+                finish(undefined, new Error('Verifica antispam non riuscita.'));
+            };
+
+            const timeout = window.setTimeout(() => {
+                finish(undefined, new Error('Tempo di verifica scaduto.'));
+            }, 90000);
+
+            widget.addEventListener('verified', onVerified);
+
+            widget.addEventListener('error', onError);
+
+            try {
+                Promise.resolve(widget.verify()).catch((error) => {
+                    finish(
+                        undefined,
+                        error instanceof Error
+                            ? error
+                            : new Error('Verifica non riuscita.'),
+                    );
+                });
+            } catch (error) {
+                finish(
+                    undefined,
+                    error instanceof Error
+                        ? error
+                        : new Error('Verifica non riuscita.'),
+                );
+            }
+        });
+    };
+
+    /*
+     * Visualizzazione dell'indirizzo.
+     */
+
+    const reveal = async (kind: ContactKind, button: HTMLButtonElement) => {
+        if (busy) return;
+
+        busy = true;
+        clearError();
+
+        const originalText = button.textContent;
+
+        button.disabled = true;
+        button.textContent = 'Verifica in corso...';
+
+        try {
+            /*
+             * Se esiste già una sessione valida,
+             * il server restituisce l'indirizzo
+             * senza richiedere una nuova prova.
+             */
+
+            const requestAddress = async (altcha?: string) => {
+                return fetch('/api/reveal-contact', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+
+                    body: JSON.stringify({
+                        kind,
+                        altcha,
+                    }),
+                });
+            };
+
+            let response = await requestAddress();
+
+            if (response.status === 400 || response.status === 429) {
+                /*
+                 * Senza una sessione valida
+                 * il server richiede ALTCHA.
+                 */
+
+                if (response.status === 429) {
+                    throw new Error('Troppi tentativi. Riprova più tardi.');
+                }
+
+                const payload = await verify();
+
+                response = await requestAddress(payload);
+            }
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || 'Impossibile mostrare il recapito.',
+                );
+            }
+
+            const email = result.email;
+
+            if (typeof email !== 'string') {
+                throw new Error('Recapito non valido.');
+            }
+
+            const resultElement = document.querySelector<HTMLElement>(
+                `[data-result="${kind}"]`,
+            );
+
+            if (!resultElement) {
+                throw new Error('Elemento di destinazione non trovato.');
+            }
+
+            const link = document.createElement('a');
+
+            link.href = `mailto:${email}`;
+            link.textContent = email;
+
+            resultElement.replaceChildren(link);
+            resultElement.hidden = false;
+
+            button.hidden = true;
+        } catch (error) {
+            showError(
+                error instanceof Error
+                    ? error.message
+                    : 'Si è verificato un errore.',
+            );
+
+            button.textContent = originalText;
+            button.disabled = false;
+        } finally {
+            busy = false;
+        }
+    };
+
+    buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+            const kind = button.dataset.kind;
+
+            if (kind === 'email' || kind === 'pec') {
+                void reveal(kind, button);
+            }
+        });
+    });
+</script>

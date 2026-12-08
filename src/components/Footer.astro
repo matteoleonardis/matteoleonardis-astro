@@ -1,3 +1,7 @@
+---
+import ProtectedEmails from './ProtectedEmails.astro';
+---
+
 <div class="footer-stage">
     <footer class="site-footer">
         <div class="container footer-main">
@@ -16,12 +20,7 @@
                     <span>Via Carlo Pisacane, 55</span>
                     <span>20129 Milano</span>
 
-                    <a
-                        class="footer-email"
-                        href="mailto:info@matteoleonardis.it"
-                    >
-                        info@matteoleonardis.it
-                    </a>
+                    <ProtectedEmails />
 
                     <div class="footer-fiscal">
                         <div class="fiscal-row">
@@ -40,17 +39,6 @@
                             <span class="fiscal-label">Codice SDI</span>
 
                             <span class="fiscal-value">KRRH6B9</span>
-                        </div>
-
-                        <div class="fiscal-row">
-                            <span class="fiscal-label">PEC</span>
-
-                            <a
-                                class="fiscal-value fiscal-link"
-                                href="mailto:certificata@pec.matteoleonardis.it"
-                            >
-                                certificata@pec.matteoleonardis.it
-                            </a>
                         </div>
                     </div>
                 </address>
@@ -682,7 +670,7 @@
 
             const initialBlur = 26;
 
-            const finalBlur = 2.5;
+            const finalBlur = 4;
 
             const blur = initialBlur - progress * (initialBlur - finalBlur);
 

@@ -1,9 +1,9 @@
 import mysql from 'mysql2/promise';
 
 const requiredEnv = (name: string): string => {
-    const value = process.env[name];
+    const value = process.env[name] ?? import.meta.env[name];
 
-    if (!value || !value.trim()) {
+    if (typeof value !== 'string' || !value.trim()) {
         throw new Error(`Variabile d'ambiente mancante: ${name}`);
     }
 
