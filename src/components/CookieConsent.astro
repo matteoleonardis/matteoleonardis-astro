@@ -1,0 +1,498 @@
+<div
+    id="cookie-consent"
+    class="cookie-consent"
+    role="region"
+    aria-label="Preferenze sulla privacy"
+    hidden
+>
+    <div class="cookie-content">
+        <div class="cookie-text">
+            <h2>Rispettiamo la tua privacy</h2>
+
+            <p>
+                Utilizziamo soltanto i cookie necessari al funzionamento del
+                sito. Con il tuo consenso possiamo utilizzare Google Analytics
+                per comprendere come viene visitato il sito e migliorare i
+                nostri contenuti.
+            </p>
+
+            <a href="/privacy/">Informativa sulla privacy</a>
+        </div>
+
+        <div class="cookie-actions">
+            <button
+                id="cookie-reject"
+                type="button"
+                class="cookie-button secondary"
+            >
+                Rifiuta
+            </button>
+
+            <button
+                id="cookie-customize"
+                type="button"
+                class="cookie-button secondary"
+            >
+                Personalizza
+            </button>
+
+            <button
+                id="cookie-accept"
+                type="button"
+                class="cookie-button primary"
+            >
+                Accetta
+            </button>
+        </div>
+    </div>
+
+    <div id="cookie-preferences" class="cookie-preferences" hidden>
+        <h3>Preferenze cookie</h3>
+
+        <div class="cookie-option">
+            <div>
+                <strong>Cookie necessari</strong>
+
+                <p>
+                    Consentono il funzionamento delle funzionalità essenziali
+                    del sito.
+                </p>
+            </div>
+
+            <span class="cookie-required">Sempre attivi</span>
+        </div>
+
+        <div class="cookie-option">
+            <div>
+                <label for="analytics-consent">Cookie analitici</label>
+
+                <p>
+                    Consentono di raccogliere informazioni statistiche
+                    sull'utilizzo del sito tramite Google Analytics.
+                </p>
+            </div>
+
+            <input id="analytics-consent" type="checkbox" />
+        </div>
+
+        <div class="cookie-preferences-actions">
+            <button
+                id="cookie-save"
+                type="button"
+                class="cookie-button primary"
+            >
+                Salva preferenze
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .cookie-consent {
+        position: fixed;
+        z-index: 10000;
+
+        left: 24px;
+        right: 24px;
+        bottom: 24px;
+
+        max-width: 1050px;
+        margin: 0 auto;
+
+        padding: 26px 30px;
+
+        color: var(--color-text);
+        background: #ffffff;
+
+        border: 1px solid rgba(11, 46, 79, 0.12);
+        border-radius: 12px;
+
+        box-shadow: 0 15px 50px rgba(11, 46, 79, 0.16);
+    }
+
+    .cookie-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 40px;
+    }
+
+    .cookie-text {
+        max-width: 620px;
+    }
+
+    .cookie-text h2 {
+        margin: 0 0 10px;
+
+        color: var(--color-primary);
+
+        font-size: 1.15rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+    }
+
+    .cookie-text p {
+        margin: 0 0 10px;
+
+        color: var(--color-text-light);
+
+        font-size: 0.875rem;
+        line-height: 1.6;
+    }
+
+    .cookie-text a {
+        color: var(--color-primary);
+
+        font-size: 0.8rem;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .cookie-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .cookie-button {
+        min-height: 44px;
+
+        padding: 11px 18px;
+
+        border-radius: 6px;
+
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition:
+            background-color 0.25s ease,
+            border-color 0.25s ease;
+    }
+
+    .cookie-button.primary {
+        color: #ffffff;
+        background: var(--color-primary);
+        border: 1px solid var(--color-primary);
+    }
+
+    .cookie-button.primary:hover {
+        background: var(--gradient-2);
+        border-color: var(--gradient-2);
+    }
+
+    .cookie-button.secondary {
+        color: var(--color-primary);
+        background: transparent;
+        border: 1px solid var(--color-border);
+    }
+
+    .cookie-button.secondary:hover {
+        border-color: var(--gradient-2);
+    }
+
+    .cookie-button:focus-visible,
+    .cookie-text a:focus-visible {
+        outline: 2px solid var(--gradient-2);
+        outline-offset: 3px;
+    }
+
+    /*
+     * Preferenze
+     */
+
+    .cookie-preferences {
+        margin-top: 25px;
+        padding-top: 20px;
+
+        border-top: 1px solid var(--color-border);
+    }
+
+    .cookie-preferences h3 {
+        margin: 0 0 20px;
+        font-size: 1rem;
+    }
+
+    .cookie-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 25px;
+        padding: 15px 0;
+    }
+
+    .cookie-option strong,
+    .cookie-option label {
+        color: var(--color-primary);
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+    .cookie-option p {
+        margin: 5px 0 0;
+
+        color: var(--color-text-light);
+        font-size: 0.8rem;
+        line-height: 1.5;
+    }
+
+    .cookie-option input {
+        width: 22px;
+        height: 22px;
+
+        accent-color: var(--gradient-2);
+        cursor: pointer;
+    }
+
+    .cookie-required {
+        flex-shrink: 0;
+
+        color: var(--color-text-light);
+        font-size: 0.8rem;
+    }
+
+    .cookie-preferences-actions {
+        display: flex;
+        justify-content: flex-end;
+
+        margin-top: 20px;
+    }
+
+    /*
+     * Dispositivi mobili
+     */
+
+    @media (max-width: 700px) {
+        .cookie-consent {
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+
+            max-height: calc(100dvh - 24px);
+            overflow-y: auto;
+
+            padding: 22px;
+        }
+
+        .cookie-content {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 20px;
+        }
+
+        .cookie-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .cookie-actions .primary {
+            grid-column: 1 / -1;
+        }
+
+        .cookie-option {
+            align-items: flex-start;
+        }
+    }
+
+    /*
+     * Elementi nascosti
+     */
+
+    .cookie-consent[hidden],
+    .cookie-preferences[hidden] {
+        display: none !important;
+    }
+</style>
+
+<script>
+    const STORAGE_KEY = 'matteoleonardis-cookie-consent-v1';
+
+    const GTM_ID = 'GTM-PG5D8QPM';
+
+    type ConsentChoice = 'accepted' | 'rejected';
+
+    const banner = document.querySelector<HTMLElement>('#cookie-consent');
+
+    const preferences = document.querySelector<HTMLElement>(
+        '#cookie-preferences',
+    );
+
+    const analyticsCheckbox =
+        document.querySelector<HTMLInputElement>('#analytics-consent');
+
+    const acceptButton =
+        document.querySelector<HTMLButtonElement>('#cookie-accept');
+
+    const rejectButton =
+        document.querySelector<HTMLButtonElement>('#cookie-reject');
+
+    const customizeButton =
+        document.querySelector<HTMLButtonElement>('#cookie-customize');
+
+    const saveButton =
+        document.querySelector<HTMLButtonElement>('#cookie-save');
+
+    /*
+     * Legge una scelta precedentemente salvata.
+     */
+
+    const getConsent = (): ConsentChoice | null => {
+        try {
+            const value = localStorage.getItem(STORAGE_KEY);
+
+            if (value === 'accepted' || value === 'rejected') {
+                return value;
+            }
+        } catch {
+            return null;
+        }
+
+        return null;
+    };
+
+    /*
+     * Carica Google Tag Manager.
+     *
+     * Viene eseguita esclusivamente
+     * dopo il consenso Analytics.
+     */
+
+    const loadGTM = () => {
+        if (document.querySelector('script[data-google-tag-manager]')) {
+            return;
+        }
+
+        const script = document.createElement('script');
+
+        script.async = true;
+
+        script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
+
+        script.dataset.googleTagManager = 'true';
+
+        document.head.appendChild(script);
+    };
+
+    /*
+     * Salva la scelta.
+     */
+
+    const saveConsent = (choice: ConsentChoice) => {
+        try {
+            localStorage.setItem(STORAGE_KEY, choice);
+        } catch {
+            /*
+             * Se il browser impedisce la
+             * memorizzazione, la scelta
+             * vale soltanto per la pagina.
+             */
+        }
+
+        if (banner) {
+            banner.hidden = true;
+        }
+
+        /*
+         * Per applicare una revoca,
+         * ricarichiamo la pagina.
+         *
+         * Il nuovo caricamento non
+         * includerà Google Tag Manager.
+         */
+
+        if (choice === 'rejected') {
+            window.location.reload();
+            return;
+        }
+
+        loadGTM();
+    };
+
+    /*
+     * Prima visita.
+     */
+
+    const currentConsent = getConsent();
+
+    if (currentConsent === 'accepted') {
+        loadGTM();
+    } else if (currentConsent === null) {
+        if (banner) {
+            banner.hidden = false;
+        }
+    }
+
+    /*
+     * Accetta.
+     */
+
+    acceptButton?.addEventListener('click', () => {
+        saveConsent('accepted');
+    });
+
+    /*
+     * Rifiuta.
+     */
+
+    rejectButton?.addEventListener('click', () => {
+        saveConsent('rejected');
+    });
+
+    /*
+     * Personalizza.
+     */
+
+    customizeButton?.addEventListener('click', () => {
+        if (preferences) {
+            preferences.hidden = !preferences.hidden;
+        }
+
+        if (analyticsCheckbox) {
+            analyticsCheckbox.checked = getConsent() === 'accepted';
+        }
+    });
+
+    /*
+     * Salva preferenze.
+     */
+
+    saveButton?.addEventListener('click', () => {
+        saveConsent(analyticsCheckbox?.checked ? 'accepted' : 'rejected');
+    });
+
+    /*
+     * Permette di riaprire il pannello
+     * tramite un collegamento nel footer.
+     */
+
+    document.addEventListener('click', (event) => {
+        const target = event.target;
+
+        if (!(target instanceof Element)) {
+            return;
+        }
+
+        const button = target.closest('[data-cookie-preferences]');
+
+        if (!button) {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (banner) {
+            banner.hidden = false;
+        }
+
+        if (preferences) {
+            preferences.hidden = false;
+        }
+
+        if (analyticsCheckbox) {
+            analyticsCheckbox.checked = getConsent() === 'accepted';
+        }
+    });
+</script>

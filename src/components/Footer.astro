@@ -50,6 +50,13 @@ import ProtectedEmails from './ProtectedEmails.astro';
 
             <nav aria-label="Informazioni legali">
                 <a href="/privacy/">Privacy</a>
+                <button
+                    type="button"
+                    class="footer-cookie-preferences"
+                    data-cookie-preferences
+                >
+                    Preferenze cookie
+                </button>
             </nav>
         </div>
 
@@ -62,15 +69,15 @@ import ProtectedEmails from './ProtectedEmails.astro';
 
 <style>
     /*
-     * SCENA DEL FOOTER
-     *
-     * L'altezza viene calcolata da JavaScript:
-     *
-     * altezza naturale del footer
-     * +
-     * tratto di scorrimento durante il quale
-     * il footer rimane fermo.
-     */
+         * SCENA DEL FOOTER
+         *
+         * L'altezza viene calcolata da JavaScript:
+         *
+         * altezza naturale del footer
+         * +
+         * tratto di scorrimento durante il quale
+         * il footer rimane fermo.
+         */
 
     .footer-stage {
         --footer-height: 0px;
@@ -84,12 +91,12 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-     * FOOTER
-     *
-     * Mantiene la propria altezza naturale.
-     * Quando il bordo inferiore raggiunge quello
-     * della finestra, rimane temporaneamente fermo.
-     */
+         * FOOTER
+         *
+         * Mantiene la propria altezza naturale.
+         * Quando il bordo inferiore raggiunge quello
+         * della finestra, rimane temporaneamente fermo.
+         */
 
     .site-footer {
         position: sticky;
@@ -105,8 +112,8 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-     * PARTE PRINCIPALE
-     */
+         * PARTE PRINCIPALE
+         */
 
     .footer-main {
         display: grid;
@@ -121,8 +128,8 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-     * IDENTITÀ
-     */
+         * IDENTITÀ
+         */
 
     .footer-identity strong {
         display: block;
@@ -143,8 +150,8 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-     * RIFERIMENTI
-     */
+         * RIFERIMENTI
+         */
 
     .footer-contact {
         justify-self: end;
@@ -217,8 +224,8 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-     * DATI FISCALI
-     */
+         * DATI FISCALI
+         */
 
     .footer-fiscal {
         margin-top: 20px;
@@ -286,8 +293,8 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-     * COPYRIGHT E INFORMAZIONI LEGALI
-     */
+         * COPYRIGHT E INFORMAZIONI LEGALI
+         */
 
     .footer-meta {
         display: flex;
@@ -333,14 +340,39 @@ import ProtectedEmails from './ProtectedEmails.astro';
         border-radius: 2px;
     }
 
+    .footer-cookie-preferences {
+        padding: 0;
+
+        border: 0;
+        background: transparent;
+
+        color: rgba(255, 255, 255, 0.52);
+
+        font: inherit;
+        font-size: inherit;
+
+        cursor: pointer;
+
+        transition: color 0.25s ease;
+    }
+
+    .footer-cookie-preferences:hover {
+        color: #ffffff;
+    }
+
+    .footer-cookie-preferences:focus-visible {
+        outline: 2px solid var(--gradient-2);
+        outline-offset: 3px;
+    }
+
     /*
-     * FIRMA GIGANTE
-     *
-     * La firma resta allineata al bordo inferiore.
-     * Durante la fase finale passa da molto sfocata
-     * e trasparente a più definita, senza diventare
-     * completamente nitida.
-     */
+         * FIRMA GIGANTE
+         *
+         * La firma resta allineata al bordo inferiore.
+         * Durante la fase finale passa da molto sfocata
+         * e trasparente a più definita, senza diventare
+         * completamente nitida.
+         */
 
     .footer-signature {
         --signature-opacity: 0.025;
@@ -358,9 +390,9 @@ import ProtectedEmails from './ProtectedEmails.astro';
         margin-bottom: -0.055em;
 
         /*
-         * Lo spazio superiore protegge la parte alta
-         * della O di MATTEO e degli altri glifi.
-         */
+             * Lo spazio superiore protegge la parte alta
+             * della O di MATTEO e degli altri glifi.
+             */
 
         padding: 0.1em 2.5vw 0;
 
@@ -395,10 +427,10 @@ import ProtectedEmails from './ProtectedEmails.astro';
         -webkit-text-fill-color: transparent;
 
         /*
-     * Fade verticale:
-     * più trasparente in alto,
-     * progressivamente più presente in basso.
-     */
+         * Fade verticale:
+         * più trasparente in alto,
+         * progressivamente più presente in basso.
+         */
 
         mask-image: linear-gradient(
             to bottom,
@@ -440,8 +472,8 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-     * SCHERMI CON ALTEZZA RIDOTTA
-     */
+         * SCHERMI CON ALTEZZA RIDOTTA
+         */
 
     @media (max-height: 760px) and (min-width: 701px) {
         .footer-stage {
@@ -480,8 +512,8 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-     * DISPOSITIVI MOBILI
-     */
+         * DISPOSITIVI MOBILI
+         */
 
     @media (max-width: 700px) {
         .footer-stage {
@@ -542,8 +574,8 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-     * RIDUZIONE DELLE ANIMAZIONI
-     */
+         * RIDUZIONE DELLE ANIMAZIONI
+         */
 
     @media (prefers-reduced-motion: reduce) {
         .footer-stage {
