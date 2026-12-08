@@ -360,10 +360,41 @@
      * dopo il consenso Analytics.
      */
 
+    /*
+     * Carica Google Tag Manager soltanto
+     * dopo il consenso Analytics.
+     */
+
     const loadGTM = () => {
         if (document.querySelector('script[data-google-tag-manager]')) {
             return;
         }
+
+        /*
+         * Inizializzazione del livello dati.
+         */
+
+        const win = window as Window & {
+            dataLayer?: Array<Record<string, unknown>>;
+        };
+
+        win.dataLayer = win.dataLayer || [];
+
+        /*
+         * Evento standard di avvio GTM.
+         *
+         * È necessario per gli attivatori
+         * All Pages basati su gtm.js.
+         */
+
+        win.dataLayer.push({
+            'gtm.start': Date.now(),
+            event: 'gtm.js',
+        });
+
+        /*
+         * Caricamento del contenitore.
+         */
 
         const script = document.createElement('script');
 
