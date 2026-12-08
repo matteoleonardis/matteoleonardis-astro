@@ -17,6 +17,28 @@ const RATE_LIMIT_GLOBAL = 30;
 const ALTCHA_RETENTION_SECONDS = 600;
 
 /*
+ * PULIZIA AUTOMATICA
+ *
+ * Intervallo minimo tra due tentativi:
+ * 24 ore.
+ */
+
+const CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+/*
+ * Ultimo tentativo di pulizia
+ * effettuato dal processo Node.js.
+ */
+
+let lastCleanupAttempt = 0;
+
+/*
+ * Indica se una pulizia è già in corso.
+ */
+
+let cleanupRunning = false;
+
+/*
  * TIPI RESTITUITI DALLE FUNZIONI
  */
 
@@ -276,6 +298,13 @@ export async function checkPersistentRateLimit(
         await connection.commit();
 
         /*
+         * Avvia eventualmente la pulizia
+         * automatica, senza attenderla.
+         */
+
+        scheduleContactSecurityCleanup();
+
+        /*
          * Verifica del limite globale.
          */
 
@@ -524,4 +553,64 @@ export async function cleanupContactSecurity(): Promise<void> {
         WHERE expires_at < UTC_TIMESTAMP()
         `,
     );
+}
+
+/*
+ * PULIZIA AUTOMATICA NON BLOCCANTE
+ *
+ * La pulizia viene avviata soltanto se:
+ *
+ * - non è già in corso;
+ * - sono trascorse almeno 24 ore
+ *   dall'ultimo tentativo.
+ *
+ * Non attendiamo il completamento
+ * delle query durante l'elaborazione
+ * della richiesta del visitatore.
+ */
+
+function scheduleContactSecurityCleanup(): void {
+    const now = Date.now();
+
+    /*
+     * Evita pulizie contemporanee.
+     */
+
+    if (cleanupRunning) {
+        return;
+    }
+
+    /*
+     * Controlla l'intervallo minimo.
+     */
+
+    if (now - lastCleanupAttempt < CLEANUP_INTERVAL_MS) {
+        return;
+    }
+
+    /*
+     * Registriamo il tentativo prima
+     * di avviare la pulizia.
+     *
+     * Questo impedisce che richieste
+     * ravvicinate avviino più operazioni.
+     */
+
+    lastCleanupAttempt = now;
+    cleanupRunning = true;
+
+    /*
+     * Avvio asincrono.
+     *
+     * Non utilizziamo await nel percorso
+     * della richiesta HTTP.
+     */
+
+    void cleanupContactSecurity()
+        .catch((error: unknown) => {
+            console.error('Errore pulizia automatica MySQL:', error);
+        })
+        .finally(() => {
+            cleanupRunning = false;
+        });
 }
