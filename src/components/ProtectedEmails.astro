@@ -3,8 +3,19 @@
         <span class="contact-label">E-mail</span>
 
         <div class="contact-value">
-            <button type="button" class="reveal-email" data-kind="email">
-                Mostra indirizzo
+            <button
+                type="button"
+                class="reveal-email"
+                data-kind="email"
+                aria-label="Mostra indirizzo e-mail"
+            >
+                <span class="masked-email" aria-hidden="true">
+                    •••••••••••••••••••••
+                </span>
+
+                <span class="reveal-icon" aria-hidden="true">
+                    ↗
+                </span>
             </button>
 
             <span class="revealed-email" data-result="email" hidden></span>
@@ -15,8 +26,19 @@
         <span class="contact-label">PEC</span>
 
         <div class="contact-value">
-            <button type="button" class="reveal-email" data-kind="pec">
-                Mostra indirizzo
+            <button
+                type="button"
+                class="reveal-email"
+                data-kind="pec"
+                aria-label="Mostra indirizzo PEC"
+            >
+                <span class="masked-email" aria-hidden="true">
+                    •••••••••••••••••••••
+                </span>
+
+                <span class="reveal-icon" aria-hidden="true">
+                    ↗
+                </span>
             </button>
 
             <span class="revealed-email" data-result="pec" hidden></span>
@@ -49,7 +71,7 @@
 
         grid-template-columns: 75px minmax(0, 1fr);
 
-        align-items: baseline;
+        align-items: center;
 
         gap: 16px;
     }
@@ -66,64 +88,150 @@
     }
 
     .reveal-email {
+        display: inline-flex;
+
+        align-items: center;
+        gap: 10px;
+
         padding: 0;
 
         border: 0;
         background: transparent;
 
-        color: rgba(255, 255, 255, 0.68);
+        color: rgba(255, 255, 255, 0.5);
 
         font: inherit;
         font-size: 0.85rem;
 
-        text-decoration: underline;
-        text-underline-offset: 3px;
-
         cursor: pointer;
+
+        transition:
+            color 0.3s ease,
+            opacity 0.3s ease;
     }
 
-    .reveal-email:hover {
+    .masked-email {
+        display: inline-block;
+
+        font-size: 0.85rem;
+        letter-spacing: 0.12em;
+
+        filter: blur(2px);
+
+        transition:
+            filter 0.3s ease,
+            opacity 0.3s ease;
+    }
+
+    .reveal-icon {
         color: var(--gradient-2);
+
+        font-size: 1rem;
+
+        opacity: 0.6;
+
+        transition:
+            opacity 0.3s ease,
+            transform 0.3s ease;
+    }
+
+    .reveal-email:hover .masked-email {
+        filter: blur(0);
+    }
+
+    .reveal-email:hover .reveal-icon {
+        opacity: 1;
+        transform: translate(2px, -2px);
     }
 
     .reveal-email:focus-visible {
         outline: 2px solid var(--gradient-2);
-        outline-offset: 3px;
+        outline-offset: 4px;
+        border-radius: 2px;
     }
 
     .reveal-email:disabled {
-        opacity: 0.6;
         cursor: wait;
+        opacity: 0.5;
     }
 
     .revealed-email a {
         color: rgba(255, 255, 255, 0.68);
 
         font-size: 0.85rem;
+
         text-decoration: none;
 
         overflow-wrap: anywhere;
+
+        transition: color 0.25s ease;
     }
 
     .revealed-email a:hover {
         color: var(--gradient-2);
     }
 
+    .revealed-email a:focus-visible {
+        outline: 2px solid var(--gradient-2);
+        outline-offset: 3px;
+    }
+
     .reveal-error {
         margin: 8px 0 0;
 
         color: #ffb4ab;
+
         font-size: 0.85rem;
     }
 
     /*
-     * Dispositivi mobili
-     */
+         * Dispositivi mobili
+         */
 
     @media (max-width: 700px) {
         .protected-email {
             grid-template-columns: 1fr;
             gap: 3px;
+        }
+    }
+
+    /*
+         * Riduzione delle animazioni
+         */
+
+    @media (prefers-reduced-motion: reduce) {
+        .masked-email,
+        .reveal-icon,
+        .reveal-email {
+            transition: none;
+        }
+
+        .reveal-email:hover .reveal-icon {
+            transform: none;
+        }
+    }
+    .reveal-email.verifying .masked-email {
+        opacity: 0.35;
+        filter: blur(4px);
+    }
+
+    .reveal-email.verifying .reveal-icon {
+        animation: reveal-pulse 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes reveal-pulse {
+        from {
+            opacity: 0.3;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .reveal-email.verifying .reveal-icon {
+            animation: none;
         }
     }
 </style>
@@ -291,10 +399,8 @@
         busy = true;
         clearError();
 
-        const originalText = button.textContent;
-
         button.disabled = true;
-        button.textContent = 'Verifica in corso...';
+        button.classList.add('verifying');
 
         try {
             /*
@@ -374,10 +480,11 @@
                     : 'Si è verificato un errore.',
             );
 
-            button.textContent = originalText;
             button.disabled = false;
+            button.classList.remove('verifying');
         } finally {
             busy = false;
+            button.classList.remove('verifying');
         }
     };
 
