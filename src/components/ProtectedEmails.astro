@@ -45,6 +45,8 @@
         </div>
     </div>
 
+    <!-- Verifica ALTCHA invisibile -->
+
     <form id="email-reveal-form" class="reveal-verification" aria-hidden="true">
         <altcha-widget
             id="email-reveal-altcha"
@@ -53,10 +55,16 @@
         ></altcha-widget>
     </form>
 
+    <!-- Messaggi di errore -->
+
     <p id="email-reveal-error" class="reveal-error" role="alert" hidden></p>
 </div>
 
 <style>
+    /*
+     * CONTENITORE
+     */
+
     .protected-emails {
         display: flex;
         flex-direction: column;
@@ -65,6 +73,10 @@
 
         margin-top: 18px;
     }
+
+    /*
+     * RIGHE E-MAIL / PEC
+     */
 
     .protected-email {
         display: grid;
@@ -81,17 +93,24 @@
 
         font-size: 0.78rem;
         font-weight: 600;
+        line-height: 1.5;
     }
 
     .contact-value {
         min-width: 0;
     }
 
+    /*
+     * PULSANTE DI VISUALIZZAZIONE
+     */
+
     .reveal-email {
         display: inline-flex;
 
         align-items: center;
         gap: 10px;
+
+        max-width: 100%;
 
         padding: 0;
 
@@ -102,6 +121,7 @@
 
         font: inherit;
         font-size: 0.85rem;
+        line-height: 1.5;
 
         cursor: pointer;
 
@@ -109,6 +129,12 @@
             color 0.3s ease,
             opacity 0.3s ease;
     }
+
+    /*
+     * TESTO OSCURATO
+     *
+     * Non contiene alcun indirizzo reale.
+     */
 
     .masked-email {
         display: inline-block;
@@ -123,10 +149,15 @@
             opacity 0.3s ease;
     }
 
+    /*
+     * FRECCIA
+     */
+
     .reveal-icon {
         color: var(--gradient-2);
 
         font-size: 1rem;
+        line-height: 1;
 
         opacity: 0.6;
 
@@ -135,83 +166,38 @@
             transform 0.3s ease;
     }
 
+    /*
+     * INTERAZIONE
+     */
+
     .reveal-email:hover .masked-email {
         filter: blur(0);
     }
 
     .reveal-email:hover .reveal-icon {
         opacity: 1;
+
         transform: translate(2px, -2px);
     }
 
     .reveal-email:focus-visible {
         outline: 2px solid var(--gradient-2);
         outline-offset: 4px;
+
         border-radius: 2px;
     }
 
-    .reveal-email:disabled {
+    /*
+     * VERIFICA IN CORSO
+     */
+
+    .reveal-email.verifying {
         cursor: wait;
-        opacity: 0.5;
     }
 
-    .revealed-email a {
-        color: rgba(255, 255, 255, 0.68);
-
-        font-size: 0.85rem;
-
-        text-decoration: none;
-
-        overflow-wrap: anywhere;
-
-        transition: color 0.25s ease;
-    }
-
-    .revealed-email a:hover {
-        color: var(--gradient-2);
-    }
-
-    .revealed-email a:focus-visible {
-        outline: 2px solid var(--gradient-2);
-        outline-offset: 3px;
-    }
-
-    .reveal-error {
-        margin: 8px 0 0;
-
-        color: #ffb4ab;
-
-        font-size: 0.85rem;
-    }
-
-    /*
-         * Dispositivi mobili
-         */
-
-    @media (max-width: 700px) {
-        .protected-email {
-            grid-template-columns: 1fr;
-            gap: 3px;
-        }
-    }
-
-    /*
-         * Riduzione delle animazioni
-         */
-
-    @media (prefers-reduced-motion: reduce) {
-        .masked-email,
-        .reveal-icon,
-        .reveal-email {
-            transition: none;
-        }
-
-        .reveal-email:hover .reveal-icon {
-            transform: none;
-        }
-    }
     .reveal-email.verifying .masked-email {
         opacity: 0.35;
+
         filter: blur(4px);
     }
 
@@ -229,7 +215,131 @@
         }
     }
 
+    /*
+     * PULSANTE DISABILITATO
+     */
+
+    .reveal-email:disabled {
+        cursor: wait;
+    }
+
+    /*
+     * INDIRIZZO RIVELATO
+     *
+     * Manteniamo lo stesso livello
+     * di luminosità degli altri dati.
+     */
+
+    .revealed-email {
+        display: inline-block;
+
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .revealed-email a {
+        color: rgba(255, 255, 255, 0.68);
+
+        font-size: 0.85rem;
+        line-height: 1.5;
+
+        text-decoration: none;
+
+        overflow-wrap: anywhere;
+
+        transition: color 0.25s ease;
+    }
+
+    .revealed-email a:hover {
+        color: var(--gradient-2);
+
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .revealed-email a:focus-visible {
+        outline: 2px solid var(--gradient-2);
+        outline-offset: 3px;
+
+        border-radius: 2px;
+    }
+
+    /*
+     * ELEMENTI NASCOSTI
+     *
+     * Questa regola evita che display:
+     * definito nel CSS prevalga su hidden.
+     */
+
+    .reveal-email[hidden],
+    .revealed-email[hidden],
+    .reveal-error[hidden] {
+        display: none !important;
+    }
+
+    /*
+     * ALTCHA INVISIBILE
+     */
+
+    .reveal-verification {
+        position: absolute;
+
+        width: 1px;
+        height: 1px;
+
+        overflow: hidden;
+
+        clip-path: inset(50%);
+
+        pointer-events: none;
+    }
+
+    /*
+     * ERRORI
+     */
+
+    .reveal-error {
+        margin: 8px 0 0;
+
+        color: #ffb4ab;
+
+        font-size: 0.85rem;
+        line-height: 1.5;
+    }
+
+    /*
+     * DISPOSITIVI MOBILI
+     */
+
+    @media (max-width: 700px) {
+        .protected-email {
+            grid-template-columns: 1fr;
+
+            gap: 3px;
+        }
+
+        .reveal-email,
+        .revealed-email a {
+            font-size: 0.85rem;
+        }
+    }
+
+    /*
+     * ACCESSIBILITÀ
+     */
+
     @media (prefers-reduced-motion: reduce) {
+        .reveal-email,
+        .masked-email,
+        .reveal-icon,
+        .revealed-email a {
+            transition: none;
+        }
+
+        .reveal-email:hover .reveal-icon {
+            transform: none;
+        }
+
         .reveal-email.verifying .reveal-icon {
             animation: none;
         }
@@ -241,6 +351,12 @@
     import 'altcha/i18n/it';
 
     type ContactKind = 'email' | 'pec';
+
+    interface RevealResponse {
+        success?: boolean;
+        email?: string;
+        message?: string;
+    }
 
     type Widget = HTMLElement & {
         configure: (options: Record<string, unknown>) => void;
@@ -263,24 +379,36 @@
     const buttons =
         document.querySelectorAll<HTMLButtonElement>('.reveal-email');
 
+    /*
+     * Impedisce richieste contemporanee.
+     */
+
     let busy = false;
 
+    /*
+     * GESTIONE ERRORI
+     */
+
     const showError = (message: string) => {
-        if (!errorElement) return;
+        if (!errorElement) {
+            return;
+        }
 
         errorElement.textContent = message;
         errorElement.hidden = false;
     };
 
     const clearError = () => {
-        if (!errorElement) return;
+        if (!errorElement) {
+            return;
+        }
 
         errorElement.textContent = '';
         errorElement.hidden = true;
     };
 
     /*
-     * Generazione della challenge.
+     * GENERAZIONE CHALLENGE
      */
 
     const initialize = async () => {
@@ -292,6 +420,7 @@
 
         const response = await fetch('/api/altcha', {
             cache: 'no-store',
+
             headers: {
                 Accept: 'application/json',
             },
@@ -314,7 +443,7 @@
     };
 
     /*
-     * Verifica invisibile.
+     * VERIFICA ALTCHA INVISIBILE
      */
 
     const verify = async (): Promise<string> => {
@@ -328,7 +457,9 @@
             let completed = false;
 
             const finish = (payload?: string, error?: Error) => {
-                if (completed) return;
+                if (completed) {
+                    return;
+                }
 
                 completed = true;
 
@@ -390,13 +521,40 @@
     };
 
     /*
-     * Visualizzazione dell'indirizzo.
+     * RICHIESTA DELL'INDIRIZZO
+     */
+
+    const requestAddress = async (
+        kind: ContactKind,
+        altcha?: string,
+    ): Promise<Response> => {
+        return fetch('/api/reveal-contact', {
+            method: 'POST',
+
+            credentials: 'same-origin',
+
+            headers: {
+                'Content-Type': 'application/json',
+            },
+
+            body: JSON.stringify({
+                kind,
+                altcha,
+            }),
+        });
+    };
+
+    /*
+     * VISUALIZZAZIONE DELL'INDIRIZZO
      */
 
     const reveal = async (kind: ContactKind, button: HTMLButtonElement) => {
-        if (busy) return;
+        if (busy) {
+            return;
+        }
 
         busy = true;
+
         clearError();
 
         button.disabled = true;
@@ -404,45 +562,44 @@
 
         try {
             /*
-             * Se esiste già una sessione valida,
-             * il server restituisce l'indirizzo
-             * senza richiedere una nuova prova.
+             * Prima verifichiamo se esiste
+             * una sessione già autorizzata.
              */
 
-            const requestAddress = async (altcha?: string) => {
-                return fetch('/api/reveal-contact', {
-                    method: 'POST',
-                    credentials: 'same-origin',
+            let response = await requestAddress(kind);
 
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+            /*
+             * Se non esiste una sessione,
+             * avviamo ALTCHA invisibile.
+             */
 
-                    body: JSON.stringify({
-                        kind,
-                        altcha,
-                    }),
-                });
-            };
-
-            let response = await requestAddress();
-
-            if (response.status === 400 || response.status === 429) {
-                /*
-                 * Senza una sessione valida
-                 * il server richiede ALTCHA.
-                 */
-
-                if (response.status === 429) {
-                    throw new Error('Troppi tentativi. Riprova più tardi.');
-                }
-
+            if (response.status === 400) {
                 const payload = await verify();
 
-                response = await requestAddress(payload);
+                response = await requestAddress(kind, payload);
             }
 
-            const result = await response.json();
+            /*
+             * Limite di frequenza.
+             */
+
+            if (response.status === 429) {
+                throw new Error('Troppi tentativi. Riprova più tardi.');
+            }
+
+            /*
+             * Leggiamo la risposta JSON.
+             */
+
+            let result: RevealResponse;
+
+            try {
+                result = await response.json();
+            } catch {
+                throw new Error(
+                    'Il server ha restituito una risposta non valida.',
+                );
+            }
 
             if (!response.ok || !result.success) {
                 throw new Error(
@@ -452,9 +609,14 @@
 
             const email = result.email;
 
-            if (typeof email !== 'string') {
+            if (typeof email !== 'string' || !email) {
                 throw new Error('Recapito non valido.');
             }
+
+            /*
+             * Individuiamo il contenitore
+             * corrispondente al recapito.
+             */
 
             const resultElement = document.querySelector<HTMLElement>(
                 `[data-result="${kind}"]`,
@@ -464,14 +626,24 @@
                 throw new Error('Elemento di destinazione non trovato.');
             }
 
+            /*
+             * Creiamo il collegamento mailto
+             * soltanto dopo la verifica.
+             */
+
             const link = document.createElement('a');
 
             link.href = `mailto:${email}`;
             link.textContent = email;
 
             resultElement.replaceChildren(link);
-            resultElement.hidden = false;
 
+            /*
+             * Mostriamo l'indirizzo
+             * e nascondiamo il testo oscurato.
+             */
+
+            resultElement.hidden = false;
             button.hidden = true;
         } catch (error) {
             showError(
@@ -481,12 +653,16 @@
             );
 
             button.disabled = false;
-            button.classList.remove('verifying');
         } finally {
-            busy = false;
             button.classList.remove('verifying');
+
+            busy = false;
         }
     };
+
+    /*
+     * EVENTI DEI PULSANTI
+     */
 
     buttons.forEach((button) => {
         button.addEventListener('click', () => {
