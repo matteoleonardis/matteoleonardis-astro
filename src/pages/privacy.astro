@@ -1,0 +1,733 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Footer from '../components/Footer.astro';
+
+const lastUpdated = '8 dicembre 2026';
+
+const sections = [
+    { id: 'titolare', label: 'Titolare del trattamento' },
+    { id: 'dati', label: 'Dati personali trattati' },
+    { id: 'finalita', label: 'Finalità e basi giuridiche' },
+    { id: 'contatti', label: 'Modulo di contatto' },
+    { id: 'sicurezza', label: 'Sicurezza del sito' },
+    { id: 'statistiche', label: 'Statistiche di navigazione' },
+    { id: 'destinatari', label: 'Destinatari dei dati' },
+    { id: 'trasferimenti', label: 'Trasferimenti internazionali' },
+    { id: 'conservazione', label: 'Conservazione dei dati' },
+    { id: 'diritti', label: 'Diritti degli interessati' },
+    { id: 'modifiche', label: 'Aggiornamenti' },
+];
+---
+
+<Layout
+    title="Informativa sulla privacy | Matteo Leonardis"
+    description="Informativa sul trattamento dei dati personali effettuato attraverso il sito matteoleonardis.it."
+>
+    <main id="contenuto" class="legal-page">
+        <div class="container">
+            <nav class="legal-navigation" aria-label="Navigazione">
+                <a href="/">
+                    <span aria-hidden="true">←</span>
+                    Torna al sito
+                </a>
+            </nav>
+
+            <header class="legal-header">
+                <p class="legal-eyebrow">Informazioni legali</p>
+
+                <h1>Informativa sulla privacy</h1>
+
+                <p class="legal-intro">
+                    Informazioni sul trattamento dei dati personali effettuato
+                    attraverso il sito web matteoleonardis.it, ai sensi degli
+                    articoli 13 e 14 del Regolamento (UE) 2016/679 (GDPR), ove
+                    applicabili.
+                </p>
+
+                <p class="legal-updated">Ultimo aggiornamento: {lastUpdated}</p>
+            </header>
+
+            <div class="legal-layout">
+                <aside class="legal-sidebar">
+                    <nav aria-label="Indice dell'informativa">
+                        <p class="sidebar-title">In questa pagina</p>
+
+                        <ul>
+                            {sections.map((section) => (
+                                <li>
+                                    <a href={`#${section.id}`}>
+                                        {section.label}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
+                </aside>
+
+                <article class="legal-content">
+                    <section id="titolare">
+                        <h2>1. Titolare del trattamento</h2>
+
+                        <p>Il titolare del trattamento dei dati personali è:</p>
+
+                        <div class="legal-info">
+                            <strong>Matteo Leonardis</strong>
+
+                            <span>Via Carlo Pisacane, 55</span>
+                            <span>20129 Milano</span>
+                            <span>Italia</span>
+
+                            <span>Partita IVA: 04894410960</span>
+                        </div>
+
+                        <p>
+                            Per richieste relative al trattamento dei dati
+                            personali è possibile utilizzare il recapito di
+                            posta elettronica indicato nella sezione Riferimenti
+                            del footer del sito.
+                        </p>
+
+                        <p>
+                            Gli indirizzi di posta elettronica vengono
+                            visualizzati su richiesta attraverso un sistema di
+                            protezione dalle raccolte automatizzate.
+                        </p>
+                    </section>
+
+                    <section id="dati">
+                        <h2>2. Dati personali trattati</h2>
+
+                        <h3>Dati forniti volontariamente</h3>
+
+                        <p>
+                            Attraverso il modulo di contatto possono essere
+                            raccolti:
+                        </p>
+
+                        <ul>
+                            <li>Nome.</li>
+                            <li>Azienda o organizzazione, se indicata.</li>
+                            <li>Indirizzo di posta elettronica.</li>
+                            <li>Numero telefonico, se indicato.</li>
+                            <li>Contenuto del messaggio.</li>
+                        </ul>
+
+                        <p>
+                            Si invita a non inserire nel modulo dati
+                            particolari, informazioni sanitarie, credenziali o
+                            altri dati riservati non necessari alla richiesta.
+                        </p>
+
+                        <h3>Dati tecnici di navigazione</h3>
+
+                        <p>
+                            Durante l'utilizzo del sito possono essere trattate
+                            informazioni tecniche necessarie al funzionamento e
+                            alla sicurezza dei servizi, quali indirizzi IP, data
+                            e ora delle richieste, informazioni sul browser e
+                            registrazioni tecniche prodotte dall'infrastruttura
+                            di hosting.
+                        </p>
+
+                        <h3>Dati statistici</h3>
+
+                        <p>
+                            Previo consenso, Google Analytics 4 può raccogliere
+                            informazioni relative alla navigazione e alle
+                            interazioni con il sito.
+                        </p>
+                    </section>
+
+                    <section id="finalita">
+                        <h2>3. Finalità e basi giuridiche</h2>
+
+                        <h3>Gestione delle richieste</h3>
+
+                        <p>
+                            I dati comunicati attraverso il modulo vengono
+                            utilizzati per esaminare la richiesta e fornire una
+                            risposta.
+                        </p>
+
+                        <p>
+                            La base giuridica è costituita, secondo la natura
+                            della richiesta, dall'esecuzione di misure
+                            precontrattuali richieste dall'interessato (art. 6,
+                            par. 1, lett. b, GDPR) oppure dal legittimo
+                            interesse alla gestione delle comunicazioni
+                            professionali (art. 6, par. 1, lett. f, GDPR).
+                        </p>
+
+                        <h3>Sicurezza e prevenzione degli abusi</h3>
+
+                        <p>
+                            Alcuni dati tecnici vengono utilizzati per
+                            proteggere il sito da richieste automatizzate, invii
+                            ripetuti e utilizzi impropri dei servizi.
+                        </p>
+
+                        <p>
+                            La base giuridica è il legittimo interesse del
+                            titolare a garantire la sicurezza e la disponibilità
+                            del sito (art. 6, par. 1, lett. f, GDPR).
+                        </p>
+
+                        <h3>Statistiche di navigazione</h3>
+
+                        <p>
+                            Google Analytics 4 viene utilizzato esclusivamente
+                            dopo che il visitatore ha espresso il proprio
+                            consenso.
+                        </p>
+
+                        <p>
+                            La base giuridica è il consenso (art. 6, par. 1,
+                            lett. a, GDPR).
+                        </p>
+
+                        <p>
+                            Il consenso può essere revocato attraverso la
+                            funzione
+                            <strong>Preferenze cookie</strong>
+                            disponibile nel footer.
+                        </p>
+                    </section>
+
+                    <section id="contatti">
+                        <h2>4. Gestione del modulo di contatto</h2>
+
+                        <p>
+                            Le richieste inviate attraverso il modulo vengono
+                            elaborate dall'applicazione web e recapitate
+                            mediante Microsoft Graph al servizio di posta
+                            elettronica Microsoft 365 utilizzato dal titolare.
+                        </p>
+
+                        <p>
+                            I dati vengono utilizzati per rispondere alla
+                            richiesta e per le eventuali comunicazioni
+                            successive connesse alla stessa.
+                        </p>
+
+                        <p>
+                            I campi contrassegnati come obbligatori sono
+                            necessari per consentire l'elaborazione e la
+                            risposta. Gli altri campi sono facoltativi.
+                        </p>
+
+                        <p>
+                            L'invio del modulo non comporta automaticamente
+                            l'iscrizione a comunicazioni promozionali o a liste
+                            di distribuzione.
+                        </p>
+                    </section>
+
+                    <section id="sicurezza">
+                        <h2>5. Sicurezza e protezione dagli abusi</h2>
+
+                        <p>
+                            Il sito utilizza ALTCHA, un sistema di verifica
+                            basato su prove crittografiche, per limitare
+                            l'utilizzo automatizzato del modulo di contatto e
+                            della funzione di visualizzazione dei recapiti.
+                        </p>
+
+                        <p>
+                            Sono inoltre presenti controlli lato server e limiti
+                            di frequenza delle richieste.
+                        </p>
+
+                        <p>
+                            Per queste finalità vengono conservati
+                            temporaneamente identificativi crittografici delle
+                            verifiche e contatori tecnici.
+                        </p>
+
+                        <p>
+                            Gli indirizzi IP utilizzati per i limiti di
+                            frequenza vengono trasformati in impronte
+                            crittografiche prima della registrazione nel
+                            database applicativo.
+                        </p>
+
+                        <p>
+                            Queste misure non comportano l'utilizzo dei dati del
+                            modulo per finalità pubblicitarie.
+                        </p>
+                    </section>
+
+                    <section id="statistiche">
+                        <h2>6. Statistiche di navigazione</h2>
+
+                        <p>
+                            Il sito utilizza Google Analytics 4 per ottenere
+                            informazioni statistiche sulle visite e
+                            sull'utilizzo dei contenuti.
+                        </p>
+
+                        <p>
+                            Google Tag Manager viene utilizzato per gestire il
+                            caricamento degli strumenti di misurazione.
+                        </p>
+
+                        <p>
+                            Nella configurazione attuale, Google Tag Manager e
+                            Google Analytics vengono caricati soltanto dopo
+                            l'accettazione dei cookie analitici.
+                        </p>
+
+                        <p>
+                            In caso di rifiuto o revoca, il sito non carica gli
+                            strumenti analitici nelle successive visualizzazioni
+                            della pagina.
+                        </p>
+
+                        <p>
+                            Per ulteriori informazioni, consultare
+                            <a href="/cookie/">l'informativa sui cookie</a>.
+                        </p>
+                    </section>
+
+                    <section id="destinatari">
+                        <h2>7. Destinatari dei dati</h2>
+
+                        <p>
+                            Per il funzionamento del sito e dei servizi
+                            collegati, il titolare si avvale di fornitori
+                            tecnologici, tra cui:
+                        </p>
+
+                        <ul>
+                            <li>
+                                <strong>SiteGround</strong>, per l'hosting del
+                                sito, l'infrastruttura applicativa e il
+                                database.
+                            </li>
+
+                            <li>
+                                <strong>Microsoft</strong>, per la gestione
+                                della posta elettronica mediante Microsoft 365,
+                                Exchange Online e Microsoft Graph.
+                            </li>
+
+                            <li>
+                                <strong>Google</strong>, per Google Analytics 4
+                                e Google Tag Manager, quando il visitatore
+                                acconsente alle statistiche.
+                            </li>
+                        </ul>
+
+                        <p>
+                            I dati possono inoltre essere comunicati a soggetti
+                            autorizzati, consulenti o autorità competenti quando
+                            ciò sia necessario o previsto dalla legge.
+                        </p>
+
+                        <p>
+                            I ruoli privacy dei fornitori e le relative
+                            condizioni contrattuali sono disciplinati dagli
+                            accordi e dalla documentazione applicabile ai
+                            rispettivi servizi.
+                        </p>
+                    </section>
+
+                    <section id="trasferimenti">
+                        <h2>8. Trasferimenti internazionali</h2>
+
+                        <p>
+                            L'utilizzo di fornitori tecnologici internazionali
+                            può comportare trattamenti o trasferimenti di dati
+                            personali al di fuori dello Spazio economico
+                            europeo.
+                        </p>
+
+                        <p>
+                            Quando applicabili, tali trasferimenti devono
+                            avvenire nel rispetto delle disposizioni del GDPR,
+                            sulla base di decisioni di adeguatezza o di altre
+                            garanzie previste dalla normativa.
+                        </p>
+
+                        <p>
+                            Le garanzie concretamente applicabili dipendono dai
+                            servizi utilizzati, dai rapporti contrattuali e
+                            dalla configurazione dei rispettivi fornitori.
+                        </p>
+                    </section>
+
+                    <section id="conservazione">
+                        <h2>9. Conservazione dei dati</h2>
+
+                        <h3>Richieste di contatto</h3>
+
+                        <p>
+                            Le comunicazioni ricevute attraverso il modulo
+                            vengono ordinariamente conservate per un massimo di
+                            <strong>24 mesi dall'ultima comunicazione</strong>
+                            relativa alla richiesta.
+                        </p>
+
+                        <p>
+                            Periodi differenti possono essere applicati quando
+                            necessari per obblighi di legge, rapporti
+                            contrattuali o tutela dei diritti.
+                        </p>
+
+                        <h3>Dati tecnici di sicurezza</h3>
+
+                        <p>
+                            I contatori applicativi e le impronte delle prove
+                            ALTCHA sono configurati con periodi di validità
+                            limitati, generalmente di 10 minuti.
+                        </p>
+
+                        <p>
+                            Le registrazioni scadute vengono eliminate
+                            attraverso procedure automatiche di manutenzione.
+                        </p>
+
+                        <h3>Registrazioni dell'hosting</h3>
+
+                        <p>
+                            Le registrazioni tecniche dell'infrastruttura
+                            possono essere conservate secondo le condizioni e i
+                            tempi previsti dal fornitore del servizio di
+                            hosting.
+                        </p>
+
+                        <h3>Google Analytics</h3>
+
+                        <p>
+                            La durata dei cookie analitici e le impostazioni di
+                            conservazione dei dati Analytics sono descritte
+                            nell'informativa sui cookie e nelle impostazioni del
+                            servizio.
+                        </p>
+                    </section>
+
+                    <section id="diritti">
+                        <h2>10. Diritti degli interessati</h2>
+
+                        <p>
+                            Nei casi previsti dal GDPR, l'interessato può
+                            esercitare i diritti di:
+                        </p>
+
+                        <ul>
+                            <li>Accesso ai dati personali.</li>
+                            <li>Rettifica dei dati inesatti.</li>
+                            <li>Cancellazione dei dati.</li>
+                            <li>Limitazione del trattamento.</li>
+                            <li>Opposizione al trattamento.</li>
+                            <li>Portabilità dei dati, ove applicabile.</li>
+                            <li>Revoca del consenso prestato.</li>
+                        </ul>
+
+                        <p>
+                            Le richieste possono essere indirizzate al titolare
+                            attraverso il recapito indicato nella sezione
+                            Riferimenti del sito.
+                        </p>
+
+                        <p>
+                            È inoltre possibile proporre reclamo al
+                            <a
+                                href="https://www.garanteprivacy.it/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Garante per la protezione dei dati personali
+                            </a>
+                            , secondo le modalità previste dalla normativa.
+                        </p>
+                    </section>
+
+                    <section id="modifiche">
+                        <h2>11. Aggiornamenti dell'informativa</h2>
+
+                        <p>
+                            La presente informativa può essere aggiornata per
+                            riflettere modifiche normative, organizzative o
+                            tecnologiche.
+                        </p>
+
+                        <p>
+                            La data dell'ultimo aggiornamento è indicata
+                            all'inizio della pagina.
+                        </p>
+                    </section>
+
+                    <div class="legal-related">
+                        <p>
+                            Per informazioni sulle tecnologie di archiviazione e
+                            sui cookie:
+                        </p>
+
+                        <a href="/cookie/">
+                            Consulta l'informativa sui cookie
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </main>
+
+    <Footer />
+</Layout>
+
+<style>
+    .legal-page {
+        padding: 35px 0 110px;
+        background: var(--color-background);
+    }
+
+    .legal-navigation {
+        margin-bottom: 75px;
+    }
+
+    .legal-navigation a {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+
+        color: var(--color-text-light);
+
+        font-size: 0.85rem;
+        text-decoration: none;
+
+        transition: color 0.25s ease;
+    }
+
+    .legal-navigation a:hover {
+        color: var(--gradient-2);
+    }
+
+    .legal-header {
+        max-width: 900px;
+        margin-bottom: 90px;
+    }
+
+    .legal-eyebrow {
+        margin: 0 0 20px;
+
+        color: var(--color-accent);
+
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .legal-header h1 {
+        margin: 0 0 30px;
+
+        font-size: clamp(2.8rem, 6vw, 5.5rem);
+        font-weight: 800;
+        letter-spacing: -0.065em;
+        line-height: 1.05;
+    }
+
+    .legal-intro {
+        max-width: 760px;
+
+        color: var(--color-text-light);
+
+        font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+        line-height: 1.7;
+    }
+
+    .legal-updated {
+        margin-top: 30px;
+
+        color: var(--color-text-light);
+
+        font-size: 0.8rem;
+    }
+
+    .legal-layout {
+        display: grid;
+
+        grid-template-columns: 250px minmax(0, 1fr);
+        gap: clamp(50px, 7vw, 110px);
+
+        align-items: start;
+    }
+
+    .legal-sidebar {
+        position: sticky;
+        top: 35px;
+    }
+
+    .sidebar-title {
+        margin: 0 0 20px;
+
+        color: var(--color-primary);
+
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .legal-sidebar ul {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
+        margin: 0;
+        padding: 0;
+
+        list-style: none;
+    }
+
+    .legal-sidebar a {
+        color: var(--color-text-light);
+
+        font-size: 0.82rem;
+        line-height: 1.5;
+        text-decoration: none;
+
+        transition: color 0.2s ease;
+    }
+
+    .legal-sidebar a:hover {
+        color: var(--gradient-2);
+    }
+
+    .legal-content {
+        max-width: 760px;
+    }
+
+    .legal-content section {
+        margin-bottom: 65px;
+        scroll-margin-top: 35px;
+    }
+
+    .legal-content h2 {
+        margin-bottom: 24px;
+
+        font-size: clamp(1.5rem, 2.5vw, 2rem);
+        font-weight: 750;
+        letter-spacing: -0.04em;
+    }
+
+    .legal-content h3 {
+        margin: 32px 0 12px;
+
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .legal-content p,
+    .legal-content li {
+        color: var(--color-text-light);
+
+        font-size: 0.95rem;
+        line-height: 1.85;
+    }
+
+    .legal-content p {
+        margin: 0 0 18px;
+    }
+
+    .legal-content ul {
+        margin: 18px 0 25px;
+        padding-left: 22px;
+    }
+
+    .legal-content li {
+        padding-left: 5px;
+        margin-bottom: 8px;
+    }
+
+    .legal-content strong {
+        color: var(--color-primary);
+    }
+
+    .legal-content a {
+        color: var(--color-accent);
+
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .legal-info {
+        display: flex;
+        flex-direction: column;
+
+        gap: 5px;
+
+        margin: 25px 0;
+        padding: 25px;
+
+        background: var(--color-background-alt);
+
+        border-left: 3px solid var(--gradient-2);
+        border-radius: 4px;
+    }
+
+    .legal-info span {
+        color: var(--color-text-light);
+        font-size: 0.9rem;
+    }
+
+    .legal-related {
+        margin-top: 80px;
+        padding: 30px;
+
+        background: var(--color-background-alt);
+        border-radius: 8px;
+    }
+
+    .legal-related a {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    @media (max-width: 850px) {
+        .legal-layout {
+            grid-template-columns: 1fr;
+            gap: 50px;
+        }
+
+        .legal-sidebar {
+            position: relative;
+            top: auto;
+
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .legal-sidebar ul {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .legal-page {
+            padding: 25px 0 75px;
+        }
+
+        .legal-navigation {
+            margin-bottom: 55px;
+        }
+
+        .legal-header {
+            margin-bottom: 60px;
+        }
+
+        .legal-sidebar ul {
+            grid-template-columns: 1fr;
+        }
+
+        .legal-content section {
+            margin-bottom: 50px;
+        }
+    }
+</style>

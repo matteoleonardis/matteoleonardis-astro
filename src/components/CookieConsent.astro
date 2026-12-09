@@ -408,6 +408,62 @@
     };
 
     /*
+     * Elimina i cookie Google Analytics
+     * impostati sul dominio del sito.
+     *
+     * Viene eseguita quando il visitatore
+     * revoca il consenso analitico.
+     */
+
+    /*
+     * Elimina i cookie Google Analytics
+     * quando il visitatore revoca il consenso.
+     *
+     * Gestisce sia il dominio pubblico
+     * sia localhost durante lo sviluppo.
+     */
+
+    const deleteAnalyticsCookies = () => {
+        const cookieNames = ['_ga', '_ga_JPP47PZVFZ'];
+
+        const domains = [
+            '',
+            'matteoleonardis.it',
+            '.matteoleonardis.it',
+            'www.matteoleonardis.it',
+        ];
+
+        const paths = ['/'];
+
+        cookieNames.forEach((name) => {
+            paths.forEach((path) => {
+                /*
+                 * Prima elimina il cookie
+                 * senza specificare domain.
+                 *
+                 * Questo è importante
+                 * per localhost e per
+                 * i cookie host-only.
+                 */
+
+                document.cookie = `${name}=; Max-Age=0; path=${path}`;
+
+                /*
+                 * Poi prova i domini pubblici.
+                 */
+
+                domains.forEach((domain) => {
+                    if (!domain) {
+                        return;
+                    }
+
+                    document.cookie = `${name}=; Max-Age=0; path=${path}; domain=${domain}`;
+                });
+            });
+        });
+    };
+
+    /*
      * Salva la scelta.
      */
 
@@ -435,7 +491,15 @@
          */
 
         if (choice === 'rejected') {
+            /*
+             * Elimina i cookie analitici
+             * prima di ricaricare la pagina.
+             */
+
+            deleteAnalyticsCookies();
+
             window.location.reload();
+
             return;
         }
 
@@ -450,7 +514,23 @@
 
     if (currentConsent === 'accepted') {
         loadGTM();
-    } else if (currentConsent === null) {
+    } else if (currentConsent === 'rejected') {
+        /*
+         * Pulizia di sicurezza all'avvio.
+         *
+         * GTM non viene caricato e vengono
+         * eliminati eventuali cookie GA4
+         * rimasti dalla sessione precedente.
+         */
+
+        deleteAnalyticsCookies();
+    } else {
+        /*
+         * Nessuna scelta precedente.
+         */
+
+        deleteAnalyticsCookies();
+
         if (banner) {
             banner.hidden = false;
         }

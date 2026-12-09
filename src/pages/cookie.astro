@@ -1,0 +1,688 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Footer from '../components/Footer.astro';
+
+const lastUpdated = '8 dicembre 2026';
+
+const sections = [
+    { id: 'introduzione', label: 'Cookie e tecnologie simili' },
+    { id: 'necessari', label: 'Tecnologie necessarie' },
+    { id: 'analytics', label: 'Google Analytics 4' },
+    { id: 'consenso', label: 'Gestione del consenso' },
+    { id: 'terze-parti', label: 'Servizi di terze parti' },
+    { id: 'browser', label: 'Impostazioni del browser' },
+    { id: 'aggiornamenti', label: 'Aggiornamenti' },
+];
+---
+
+<Layout
+    title="Informativa sui cookie | Matteo Leonardis"
+    description="Informazioni sui cookie e sulle tecnologie di archiviazione utilizzate dal sito matteoleonardis.it."
+>
+    <main id="contenuto" class="legal-page">
+        <div class="container">
+            <nav class="legal-navigation" aria-label="Navigazione">
+                <a href="/">
+                    <span aria-hidden="true">←</span>
+                    Torna al sito
+                </a>
+            </nav>
+
+            <header class="legal-header">
+                <p class="legal-eyebrow">Informazioni legali</p>
+
+                <h1>Informativa sui cookie</h1>
+
+                <p class="legal-intro">
+                    Questa informativa descrive i cookie e le tecnologie di
+                    archiviazione locale utilizzati dal sito matteoleonardis.it,
+                    le relative finalità e le modalità con cui è possibile
+                    gestire il consenso.
+                </p>
+
+                <p class="legal-updated">Ultimo aggiornamento: {lastUpdated}</p>
+            </header>
+
+            <div class="legal-layout">
+                <aside class="legal-sidebar">
+                    <nav aria-label="Indice dell'informativa">
+                        <p class="sidebar-title">In questa pagina</p>
+
+                        <ul>
+                            {sections.map((section) => (
+                                <li>
+                                    <a href={`#${section.id}`}>
+                                        {section.label}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
+                </aside>
+
+                <article class="legal-content">
+                    <section id="introduzione">
+                        <h2>1. Cookie e tecnologie simili</h2>
+
+                        <p>
+                            I cookie sono piccoli dati che un sito web può
+                            memorizzare nel browser del visitatore.
+                        </p>
+
+                        <p>
+                            Alcune funzionalità possono utilizzare anche
+                            tecnologie differenti, come l'archiviazione locale
+                            del browser, comunemente chiamata
+                            <em>localStorage</em>.
+                        </p>
+
+                        <p>
+                            Il sito utilizza tecnologie necessarie al
+                            funzionamento dei servizi richiesti e, soltanto
+                            previo consenso, strumenti di analisi statistica.
+                        </p>
+                    </section>
+
+                    <section id="necessari">
+                        <h2>2. Tecnologie necessarie</h2>
+
+                        <p>
+                            Alcune tecnologie sono utilizzate per memorizzare le
+                            preferenze del visitatore e consentire il
+                            funzionamento delle funzionalità richieste.
+                        </p>
+
+                        <h3>Memorizzazione del consenso</h3>
+
+                        <div class="cookie-table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tecnologia</th>
+                                        <th>Finalità</th>
+                                        <th>Durata</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <code>
+                                                matteoleonardis-cookie-consent-v1
+                                            </code>
+                                        </td>
+
+                                        <td>
+                                            Memorizza la scelta relativa ai
+                                            cookie analitici.
+                                        </td>
+
+                                        <td>
+                                            Fino alla modifica della preferenza
+                                            o alla cancellazione dei dati
+                                            locali.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p>
+                            Questa informazione viene conservata tramite{' '}
+                            <strong>localStorage</strong>e non costituisce un
+                            cookie HTTP.
+                        </p>
+
+                        <h3>Visualizzazione dei recapiti</h3>
+
+                        <div class="cookie-table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Cookie</th>
+                                        <th>Finalità</th>
+                                        <th>Durata</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <code>contact_reveal</code>
+                                        </td>
+
+                                        <td>
+                                            Consente temporaneamente la
+                                            visualizzazione degli indirizzi
+                                            e-mail protetti dopo una verifica
+                                            antispam.
+                                        </td>
+
+                                        <td>10 minuti</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p>
+                            Il cookie viene creato soltanto quando il visitatore
+                            richiede la visualizzazione di un recapito e
+                            completa la verifica necessaria.
+                        </p>
+
+                        <p>
+                            Il sito utilizza inoltre ALTCHA per limitare le
+                            richieste automatiche. La verifica è basata su una
+                            prova crittografica e viene controllata dal server.
+                        </p>
+                    </section>
+
+                    <section id="analytics">
+                        <h2>3. Google Analytics 4</h2>
+
+                        <p>
+                            Con il consenso del visitatore, il sito utilizza
+                            Google Analytics 4 per raccogliere informazioni
+                            statistiche sulla navigazione.
+                        </p>
+
+                        <p>
+                            Il servizio può rilevare, tra le altre informazioni,
+                            le pagine visitate, gli eventi di interazione e
+                            alcune caratteristiche tecniche del dispositivo e
+                            del browser.
+                        </p>
+
+                        <p>
+                            I cookie analitici vengono impostati soltanto dopo
+                            l'accettazione.
+                        </p>
+
+                        <h3>Cookie rilevati</h3>
+
+                        <div class="cookie-table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Cookie</th>
+                                        <th>Fornitore</th>
+                                        <th>Finalità</th>
+                                        <th>Durata</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <code>_ga</code>
+                                        </td>
+
+                                        <td>Google</td>
+
+                                        <td>
+                                            Distinzione statistica dei
+                                            visitatori.
+                                        </td>
+
+                                        <td>Circa 13 mesi</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>
+                                            <code>_ga_JPP47PZVFZ</code>
+                                        </td>
+
+                                        <td>Google</td>
+
+                                        <td>
+                                            Gestione dello stato della sessione
+                                            Analytics.
+                                        </td>
+
+                                        <td>Circa 13 mesi</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p>
+                            Le durate indicate riflettono la configurazione
+                            osservata durante le verifiche del sito. La scadenza
+                            dei cookie può essere aggiornata in occasione di
+                            successive visite.
+                        </p>
+
+                        <p>
+                            La conservazione dei dati all'interno di Google
+                            Analytics è distinta dalla durata dei cookie nel
+                            browser.
+                        </p>
+                    </section>
+
+                    <section id="consenso">
+                        <h2>4. Gestione del consenso</h2>
+
+                        <p>
+                            Alla prima visita il sito permette di accettare,
+                            rifiutare o personalizzare l'utilizzo degli
+                            strumenti analitici.
+                        </p>
+
+                        <p>
+                            In assenza di consenso, Google Tag Manager e Google
+                            Analytics 4 non vengono caricati dalla gestione del
+                            consenso implementata nel sito.
+                        </p>
+
+                        <p>
+                            La scelta viene memorizzata localmente nel browser e
+                            può essere modificata in qualsiasi momento.
+                        </p>
+
+                        <p>
+                            Quando il consenso viene revocato, il sito
+                            interrompe il caricamento degli strumenti analitici
+                            nelle successive visualizzazioni e tenta di
+                            eliminare i cookie GA4 precedentemente impostati sul
+                            proprio dominio.
+                        </p>
+
+                        <button
+                            type="button"
+                            class="preferences-button"
+                            data-cookie-preferences
+                        >
+                            Modifica le preferenze cookie
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </section>
+
+                    <section id="terze-parti">
+                        <h2>5. Servizi di terze parti</h2>
+
+                        <h3>Google Tag Manager</h3>
+
+                        <p>
+                            Google Tag Manager viene utilizzato per gestire
+                            l'attivazione degli strumenti di misurazione.
+                        </p>
+
+                        <p>
+                            Nella configurazione attuale, il contenitore viene
+                            caricato soltanto dopo il consenso agli strumenti
+                            analitici.
+                        </p>
+
+                        <h3>Google Analytics</h3>
+
+                        <p>
+                            Google Analytics 4 è un servizio di analisi
+                            statistica fornito da Google.
+                        </p>
+
+                        <p>
+                            Per ulteriori informazioni sulle modalità di
+                            trattamento dei dati da parte di Google, è possibile
+                            consultare la documentazione ufficiale:
+                        </p>
+
+                        <p>
+                            <a
+                                href="https://policies.google.com/privacy?hl=it"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Norme sulla privacy di Google
+                            </a>
+                        </p>
+                    </section>
+
+                    <section id="browser">
+                        <h2>6. Impostazioni del browser</h2>
+
+                        <p>
+                            Il visitatore può gestire o eliminare i cookie anche
+                            attraverso le impostazioni del proprio browser.
+                        </p>
+
+                        <p>
+                            La disabilitazione di alcune tecnologie necessarie
+                            potrebbe limitare il funzionamento di specifiche
+                            funzionalità del sito.
+                        </p>
+
+                        <p>
+                            Il rifiuto dei cookie analitici non impedisce la
+                            normale consultazione dei contenuti.
+                        </p>
+                    </section>
+
+                    <section id="aggiornamenti">
+                        <h2>7. Aggiornamenti</h2>
+
+                        <p>
+                            La presente informativa può essere aggiornata in
+                            seguito a modifiche dei servizi utilizzati, della
+                            configurazione tecnica o della normativa
+                            applicabile.
+                        </p>
+
+                        <p>
+                            La data dell'ultimo aggiornamento è indicata
+                            all'inizio della pagina.
+                        </p>
+                    </section>
+
+                    <div class="legal-related">
+                        <p>
+                            Per informazioni sul trattamento dei dati personali:
+                        </p>
+
+                        <a href="/privacy/">
+                            Consulta l'informativa sulla privacy
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </main>
+
+    <Footer />
+</Layout>
+
+<style>
+    .legal-page {
+        padding: 35px 0 110px;
+        background: var(--color-background);
+    }
+
+    .legal-navigation {
+        margin-bottom: 75px;
+    }
+
+    .legal-navigation a {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+
+        color: var(--color-text-light);
+
+        font-size: 0.85rem;
+        text-decoration: none;
+    }
+
+    .legal-navigation a:hover {
+        color: var(--gradient-2);
+    }
+
+    .legal-header {
+        max-width: 900px;
+        margin-bottom: 90px;
+    }
+
+    .legal-eyebrow {
+        margin: 0 0 20px;
+
+        color: var(--color-accent);
+
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .legal-header h1 {
+        margin: 0 0 30px;
+
+        font-size: clamp(2.8rem, 6vw, 5.5rem);
+        font-weight: 800;
+        letter-spacing: -0.065em;
+        line-height: 1.05;
+    }
+
+    .legal-intro {
+        max-width: 760px;
+
+        color: var(--color-text-light);
+
+        font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+        line-height: 1.7;
+    }
+
+    .legal-updated {
+        margin-top: 30px;
+
+        color: var(--color-text-light);
+
+        font-size: 0.8rem;
+    }
+
+    .legal-layout {
+        display: grid;
+
+        grid-template-columns: 250px minmax(0, 1fr);
+        gap: clamp(50px, 7vw, 110px);
+
+        align-items: start;
+    }
+
+    .legal-sidebar {
+        position: sticky;
+        top: 35px;
+    }
+
+    .sidebar-title {
+        margin: 0 0 20px;
+
+        color: var(--color-primary);
+
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .legal-sidebar ul {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
+        margin: 0;
+        padding: 0;
+
+        list-style: none;
+    }
+
+    .legal-sidebar a {
+        color: var(--color-text-light);
+
+        font-size: 0.82rem;
+        line-height: 1.5;
+        text-decoration: none;
+    }
+
+    .legal-sidebar a:hover {
+        color: var(--gradient-2);
+    }
+
+    .legal-content {
+        max-width: 760px;
+    }
+
+    .legal-content section {
+        margin-bottom: 65px;
+        scroll-margin-top: 35px;
+    }
+
+    .legal-content h2 {
+        margin-bottom: 24px;
+
+        font-size: clamp(1.5rem, 2.5vw, 2rem);
+        font-weight: 750;
+        letter-spacing: -0.04em;
+    }
+
+    .legal-content h3 {
+        margin: 32px 0 12px;
+
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .legal-content p,
+    .legal-content li {
+        color: var(--color-text-light);
+
+        font-size: 0.95rem;
+        line-height: 1.85;
+    }
+
+    .legal-content p {
+        margin: 0 0 18px;
+    }
+
+    .legal-content a {
+        color: var(--color-accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .cookie-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+
+        margin: 25px 0;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+
+        font-size: 0.85rem;
+        line-height: 1.6;
+    }
+
+    th,
+    td {
+        padding: 15px 12px;
+
+        text-align: left;
+        vertical-align: top;
+
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    th {
+        color: var(--color-primary);
+        background: var(--color-background-alt);
+
+        font-weight: 700;
+    }
+
+    td {
+        color: var(--color-text-light);
+    }
+
+    code {
+        color: var(--color-primary);
+        font-size: 0.8rem;
+        overflow-wrap: anywhere;
+    }
+
+    .preferences-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+
+        margin-top: 10px;
+        padding: 13px 20px;
+
+        color: #ffffff;
+        background: var(--color-primary);
+
+        border: 0;
+        border-radius: 6px;
+
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition: background-color 0.25s ease;
+    }
+
+    .preferences-button:hover {
+        background: var(--gradient-2);
+    }
+
+    .preferences-button:focus-visible {
+        outline: 2px solid var(--gradient-2);
+        outline-offset: 3px;
+    }
+
+    .legal-related {
+        margin-top: 80px;
+        padding: 30px;
+
+        background: var(--color-background-alt);
+        border-radius: 8px;
+    }
+
+    .legal-related a {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    @media (max-width: 850px) {
+        .legal-layout {
+            grid-template-columns: 1fr;
+            gap: 50px;
+        }
+
+        .legal-sidebar {
+            position: relative;
+            top: auto;
+
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .legal-sidebar ul {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .legal-page {
+            padding: 25px 0 75px;
+        }
+
+        .legal-navigation {
+            margin-bottom: 55px;
+        }
+
+        .legal-header {
+            margin-bottom: 60px;
+        }
+
+        .legal-sidebar ul {
+            grid-template-columns: 1fr;
+        }
+
+        .legal-content section {
+            margin-bottom: 50px;
+        }
+
+        th,
+        td {
+            padding: 12px 10px;
+        }
+    }
+</style>
