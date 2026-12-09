@@ -5,11 +5,15 @@ import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://www.matteoleonardis.it',
+    site: 'https://www.matteoleonardis.it',
 
-  adapter: node({
-    mode: 'standalone',
-  }),
+    adapter: node({
+        mode: 'standalone',
+    }),
 
-  integrations: [sitemap()],
+    integrations: [sitemap()],
+
+    build: {
+        inlineStylesheets: 'always',
+    },
 });
