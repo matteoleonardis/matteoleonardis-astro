@@ -72,19 +72,31 @@ import ProtectedEmails from './ProtectedEmails.astro';
 
 <style>
     /*
-         * SCENA DEL FOOTER
-         *
-         * L'altezza viene calcolata da JavaScript:
-         *
-         * altezza naturale del footer
-         * +
-         * tratto di scorrimento durante il quale
-         * il footer rimane fermo.
-         */
+     * PALETTE FOOTER
+     *
+     * Bianco: titoli e informazioni principali
+     * Grigio: testi secondari e informazioni legali
+     * Azzurro: etichette e collegamenti evidenziati
+     */
+
+    /*
+     * SCENA DEL FOOTER
+     *
+     * L'altezza viene calcolata da JavaScript:
+     *
+     * altezza naturale del footer
+     * +
+     * tratto di scorrimento durante il quale
+     * il footer rimane fermo.
+     */
 
     .footer-stage {
         --footer-height: 0px;
         --reveal-distance: 52svh;
+
+        --footer-white: #ffffff;
+        --footer-gray: #b9c6d2;
+        --footer-blue: #54adff;
 
         position: relative;
 
@@ -94,12 +106,12 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-         * FOOTER
-         *
-         * Mantiene la propria altezza naturale.
-         * Quando il bordo inferiore raggiunge quello
-         * della finestra, rimane temporaneamente fermo.
-         */
+     * FOOTER
+     *
+     * Mantiene la propria altezza naturale.
+     * Quando il bordo inferiore raggiunge quello
+     * della finestra, rimane temporaneamente fermo.
+     */
 
     .site-footer {
         position: sticky;
@@ -110,13 +122,13 @@ import ProtectedEmails from './ProtectedEmails.astro';
 
         padding-top: clamp(48px, 6vh, 80px);
 
-        color: #ffffff;
+        color: var(--footer-white);
         background: var(--color-primary);
     }
 
     /*
-         * PARTE PRINCIPALE
-         */
+     * PARTE PRINCIPALE
+     */
 
     .footer-main {
         display: grid;
@@ -131,13 +143,15 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-         * IDENTITÀ
-         */
+     * IDENTITÀ
+     */
 
     .footer-identity strong {
         display: block;
 
         margin-bottom: 8px;
+
+        color: var(--footer-white);
 
         font-size: 1.1rem;
         font-weight: 700;
@@ -146,15 +160,15 @@ import ProtectedEmails from './ProtectedEmails.astro';
     .footer-identity span {
         display: block;
 
-        color: rgba(255, 255, 255, 0.8);
+        color: var(--footer-gray);
 
         font-size: 0.9rem;
         line-height: 1.5;
     }
 
     /*
-         * RIFERIMENTI
-         */
+     * RIFERIMENTI
+     */
 
     .footer-contact {
         justify-self: end;
@@ -165,7 +179,7 @@ import ProtectedEmails from './ProtectedEmails.astro';
     .footer-label {
         margin: 0 0 20px;
 
-        color: var(--gradient-2);
+        color: var(--footer-blue);
 
         font-size: 0.75rem;
         font-weight: 700;
@@ -189,7 +203,7 @@ import ProtectedEmails from './ProtectedEmails.astro';
     address > strong {
         margin-bottom: 10px;
 
-        color: #ffffff;
+        color: var(--footer-white);
 
         font-size: 1rem;
         font-weight: 600;
@@ -197,7 +211,7 @@ import ProtectedEmails from './ProtectedEmails.astro';
 
     address > span,
     address > a {
-        color: rgba(255, 255, 255, 0.8);
+        color: var(--footer-gray);
 
         font-size: 0.9rem;
         line-height: 1.55;
@@ -214,21 +228,21 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     .footer-email:hover {
-        color: var(--gradient-2);
+        color: var(--footer-blue);
     }
 
     .footer-email:focus-visible {
-        color: #ffffff;
+        color: var(--footer-white);
 
-        outline: 2px solid var(--gradient-2);
+        outline: 2px solid var(--footer-blue);
         outline-offset: 3px;
 
         border-radius: 2px;
     }
 
     /*
-         * DATI FISCALI
-         */
+     * DATI FISCALI
+     */
 
     .footer-fiscal {
         margin-top: 20px;
@@ -256,7 +270,7 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     .fiscal-label {
-        color: rgba(255, 255, 255, 0.88);
+        color: var(--footer-white);
 
         font-size: 0.78rem;
         font-weight: 600;
@@ -266,7 +280,7 @@ import ProtectedEmails from './ProtectedEmails.astro';
     .fiscal-value {
         min-width: 0;
 
-        color: rgba(255, 255, 255, 0.58);
+        color: var(--footer-gray);
 
         font-size: 0.82rem;
         line-height: 1.45;
@@ -283,21 +297,21 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     .fiscal-link:hover {
-        color: var(--gradient-2);
+        color: var(--footer-blue);
     }
 
     .fiscal-link:focus-visible {
-        color: #ffffff;
+        color: var(--footer-white);
 
-        outline: 2px solid var(--gradient-2);
+        outline: 2px solid var(--footer-blue);
         outline-offset: 3px;
 
         border-radius: 2px;
     }
 
     /*
-         * COPYRIGHT E INFORMAZIONI LEGALI
-         */
+     * COPYRIGHT E INFORMAZIONI LEGALI
+     */
 
     .footer-meta {
         display: flex;
@@ -315,7 +329,7 @@ import ProtectedEmails from './ProtectedEmails.astro';
 
     .footer-meta span,
     .footer-meta a {
-        color: rgba(255, 255, 255, 0.52);
+        color: var(--footer-gray);
     }
 
     .footer-meta nav {
@@ -331,17 +345,21 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     .footer-meta a:hover {
-        color: #ffffff;
+        color: var(--footer-blue);
     }
 
     .footer-meta a:focus-visible {
-        color: #ffffff;
+        color: var(--footer-white);
 
-        outline: 2px solid var(--gradient-2);
+        outline: 2px solid var(--footer-blue);
         outline-offset: 3px;
 
         border-radius: 2px;
     }
+
+    /*
+     * PREFERENZE COOKIE
+     */
 
     .footer-cookie-preferences {
         padding: 0;
@@ -349,7 +367,7 @@ import ProtectedEmails from './ProtectedEmails.astro';
         border: 0;
         background: transparent;
 
-        color: rgba(255, 255, 255, 0.52);
+        color: var(--footer-gray);
 
         font: inherit;
         font-size: inherit;
@@ -360,22 +378,29 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     .footer-cookie-preferences:hover {
-        color: #ffffff;
+        color: var(--footer-blue);
     }
 
     .footer-cookie-preferences:focus-visible {
-        outline: 2px solid var(--gradient-2);
+        color: var(--footer-white);
+
+        outline: 2px solid var(--footer-blue);
         outline-offset: 3px;
+
+        border-radius: 2px;
     }
 
     /*
-         * FIRMA GIGANTE
-         *
-         * La firma resta allineata al bordo inferiore.
-         * Durante la fase finale passa da molto sfocata
-         * e trasparente a più definita, senza diventare
-         * completamente nitida.
-         */
+     * FIRMA GIGANTE
+     *
+     * La firma resta allineata al bordo inferiore.
+     * Durante la fase finale passa da molto sfocata
+     * e trasparente a più definita, senza diventare
+     * completamente nitida.
+     *
+     * Il gradiente rimane invariato perché
+     * costituisce un elemento decorativo.
+     */
 
     .footer-signature {
         --signature-opacity: 0.025;
@@ -393,9 +418,9 @@ import ProtectedEmails from './ProtectedEmails.astro';
         margin-bottom: -0.055em;
 
         /*
-             * Lo spazio superiore protegge la parte alta
-             * della O di MATTEO e degli altri glifi.
-             */
+         * Lo spazio superiore protegge la parte alta
+         * della O di MATTEO e degli altri glifi.
+         */
 
         padding: 0.1em 2.5vw 0;
 
@@ -414,7 +439,7 @@ import ProtectedEmails from './ProtectedEmails.astro';
 
         background: linear-gradient(
             110deg,
-            #ffffff 5%,
+            var(--footer-white) 5%,
             var(--gradient-2) 58%,
             var(--gradient-3) 100%
         );
@@ -430,7 +455,7 @@ import ProtectedEmails from './ProtectedEmails.astro';
         -webkit-text-fill-color: transparent;
 
         /*
-         * Fade verticale:
+         * Sfumatura verticale:
          * più trasparente in alto,
          * progressivamente più presente in basso.
          */
@@ -475,8 +500,8 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-         * SCHERMI CON ALTEZZA RIDOTTA
-         */
+     * SCHERMI CON ALTEZZA RIDOTTA
+     */
 
     @media (max-height: 760px) and (min-width: 701px) {
         .footer-stage {
@@ -515,8 +540,8 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-         * DISPOSITIVI MOBILI
-         */
+     * DISPOSITIVI MOBILI
+     */
 
     @media (max-width: 700px) {
         .footer-stage {
@@ -577,8 +602,8 @@ import ProtectedEmails from './ProtectedEmails.astro';
     }
 
     /*
-         * RIDUZIONE DELLE ANIMAZIONI
-         */
+     * RIDUZIONE DELLE ANIMAZIONI
+     */
 
     @media (prefers-reduced-motion: reduce) {
         .footer-stage {
