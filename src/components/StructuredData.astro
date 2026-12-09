@@ -1,0 +1,55 @@
+---
+interface Props {
+    title: string;
+    description: string;
+}
+
+const { title, description } = Astro.props;
+const baseUrl = 'https://www.matteoleonardis.it/';
+const pageUrl = new URL(Astro.url.pathname, baseUrl).href;
+const isHome = new URL(pageUrl).pathname === '/';
+
+const graph: Record<string, unknown>[] = [
+    {
+        '@type': 'Person',
+        '@id': `${baseUrl}#person`,
+        name: 'Matteo Leonardis',
+        url: baseUrl,
+        description:
+            'Professionista che offre assistenza e consulenza informatica ad aziende e studi professionali, con competenze in server, reti, sicurezza informatica e soluzioni digitali.',
+        knowsAbout: [
+            'Infrastrutture informatiche',
+            'Server e reti di computer',
+            'Sicurezza informatica',
+            'Microsoft 365',
+            'Sviluppo web',
+            'Analisi dati',
+        ],
+    },
+    {
+        '@type': 'WebSite',
+        '@id': `${baseUrl}#website`,
+        url: baseUrl,
+        name: 'Matteo Leonardis',
+        inLanguage: 'it-IT',
+        publisher: { '@id': `${baseUrl}#person` },
+    },
+    {
+        '@type': 'WebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: title,
+        description,
+        inLanguage: 'it-IT',
+        isPartOf: { '@id': `${baseUrl}#website` },
+        ...(isHome ? { about: { '@id': `${baseUrl}#person` } } : {}),
+    },
+];
+
+const structuredData = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': graph,
+}).replace(/</g, '\\u003c');
+---
+
+<script type="application/ld+json" set:html={structuredData} />

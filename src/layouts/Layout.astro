@@ -9,6 +9,7 @@ const {
     description = 'Assistenza e consulenza informatica per aziende e studi professionali a Milano. Server, reti, sicurezza, Microsoft 365 e supporto tecnico.',
 } = Astro.props;
 
+import StructuredData from '../components/StructuredData.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 ---
 
@@ -20,6 +21,8 @@ import CookieConsent from '../components/CookieConsent.astro';
 
         <title>{title}</title>
         <meta name="description" content={description} />
+        <StructuredData title={title} description={description} />
+
         <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
         <meta name="robots" content="index, follow" />
         <meta name="theme-color" content="#0b2e4f" />
