@@ -25,7 +25,13 @@ import CookieConsent from '../components/CookieConsent.astro';
         <meta name="theme-color" content="#0b2e4f" />
 
         <link rel="icon" href="/favicon.ico" />
-
+        <link
+            rel="preload"
+            href="/fonts/InterVariable.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin="anonymous"
+        />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="it_IT" />
         <meta property="og:title" content={title} />
