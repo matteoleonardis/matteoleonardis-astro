@@ -1,0 +1,72 @@
+<!-- WebMCP: strumenti di sola lettura. Inserire nella pagina iniziale Astro. -->
+<script>
+    type ModelContextTool = {
+        name: string;
+        description: string;
+        inputSchema: Record<string, unknown>;
+        execute: (input: Record<string, unknown>) => Promise<string>;
+    };
+
+    type WebMCPDocument = Document & {
+        modelContext?: {
+            registerTool: (tool: ModelContextTool) => Promise<unknown>;
+        };
+    };
+
+    const context = (document as WebMCPDocument).modelContext;
+
+    if (context) {
+        const services = [
+            'Infrastrutture informatiche',
+            'Server e reti di computer',
+            'Sicurezza informatica',
+            'Microsoft 365',
+            'Sviluppo web',
+            'Analisi dati',
+        ];
+
+        void context.registerTool({
+            name: 'get_professional_areas',
+            description: 'Restituisce le competenze professionali pubbliche di Matteo Leonardis, senza inviare dati.',
+            inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+            execute: async () => JSON.stringify({
+                name: 'Matteo Leonardis',
+                website: 'https://www.matteoleonardis.it/',
+                areas: services,
+                source: 'https://www.matteoleonardis.it/',
+            }),
+        });
+
+        void context.registerTool({
+            name: 'find_site_section',
+            description: 'Trova il collegamento a una sezione pubblica del sito, senza navigare o inviare dati.',
+            inputSchema: {
+                type: 'object',
+                properties: {
+                    section: {
+                        type: 'string',
+                        enum: ['attivita', 'progetti', 'approccio', 'contatti', 'privacy', 'cookie'],
+                        description: 'Sezione pubblica da trovare.',
+                    },
+                },
+                required: ['section'],
+                additionalProperties: false,
+            },
+            execute: async (input) => {
+                const routes: Record<string, string> = {
+                    attivita: '/#attivita',
+                    progetti: '/#progetti',
+                    approccio: '/#approccio',
+                    contatti: '/#contatti',
+                    privacy: '/privacy/',
+                    cookie: '/cookie/',
+                };
+                const section = typeof input.section === 'string' ? input.section : '';
+                const route = Object.prototype.hasOwnProperty.call(routes, section)
+                    ? routes[section]
+                    : '/';
+                return JSON.stringify({ section, url: new URL(route, location.origin).href });
+            },
+        });
+    }
+</script>
